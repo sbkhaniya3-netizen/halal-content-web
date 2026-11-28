@@ -45,6 +45,9 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 .lik{position:absolute;right:12px;bottom:76px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:700}
 .lik.on{color:#FF6B81}
 .adm{position:absolute;right:12px;bottom:128px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:#8A2D1F;color:#fff;font-size:13px;font-weight:700}
+.by{display:inline-block;pointer-events:auto;margin-bottom:6px;padding:6px 12px;border-radius:16px;background:rgba(0,0,0,.55);font-size:14px}
+#send2,#saveName{background:#0F3D2E;color:#F4F1E6}
+#nameMsg{font-size:14px;line-height:1.5;margin-bottom:8px}
 .msg{height:100%;display:flex;align-items:center;justify-content:center;color:#F4F1E6;padding:24px;text-align:center;line-height:1.7;box-sizing:border-box}
 #repBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);z-index:30;align-items:center;justify-content:center}
 #repIn{background:#fff;border-radius:16px;padding:20px;width:86%;max-width:360px}
@@ -85,6 +88,11 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 <div style="font-size:13px;color:#4A5F55;line-height:1.6">आपका वीडियो जाँच के बाद ही सबको दिखेगा। सिर्फ़ बयानात, तिलावत, नात और तर्जुमा के वीडियो भेजिए। सिर्फ़ अपना बनाया हुआ, या जिसकी इजाज़त हो, वही वीडियो डालिए।</div>
 </div>
 <div id="mineView" style="display:none">
+<div class="top" style="margin:20px 0 10px">मेरी प्रोफ़ाइल</div>
+<label>आपका नाम (सबको दिखेगा)</label>
+<input id="myName" type="text" maxlength="30" placeholder="अपना नाम लिखिए">
+<button id="saveName">नाम सेव कीजिए</button>
+<div id="nameMsg"></div>
 <div class="top" style="margin:20px 0 10px">मेरे वीडियो</div>
 <div id="mylist"></div>
 </div>
@@ -132,6 +140,7 @@ const db = supabase.createClient(
 const $ = id => document.getElementById(id);
 const val = id => $(id).value.trim();
 const CATS = ['बयानात','तिलावत','नात','तर्जुमा'];
+let curUser = null, curName = '';
 let me = null, isAdmin = false, curCat = CATS[0], soundOn = false, io = null, repId = null;
 
 function updSnd() { $('snd').textContent = soundOn ? 'आवाज़ चालू' : 'आवाज़ बंद: वीडियो दबाइए'; }
@@ -150,6 +159,8 @@ async function show(session) {
   const a = await db.from('admins').select('user_id').eq('user_id', me.id);
   isAdmin = !a.error && a.data && a.data.length > 0;
   $('tAdmin').style.display = isAdmin ? 'block' : 'none';
+  curUser = null;
+  $('myName').value = ''; $('nameMsg').textContent = '';
   drawChips();
   loadFeed();
 }
@@ -168,8 +179,8 @@ $('login').onclick = async () => {
 function tab(n) {
   ['home','upload','mine','admin','rules'].forEach(v => $(v + 'View').style.display = v === n ? 'block' : 'none');
   if (n !== 'home') pauseAll();
-  if (n === 'home') loadFeed();
-  if (n === 'mine') loadMine();
+  if (n === 'home') { curUser = null; drawChips(); loadFeed(); }
+  if (n === 'mine') { loadName(); loadMine(); }
   if (n === 'admin') { loadPending(); loadReports(); }
 }
 $('tHome').onclick = () => tab('home');
@@ -181,6 +192,29 @@ $('tOut').onclick = () => { pauseAll(); db.auth.signOut(); };
 
 function drawChips() {
   $('chips').innerHTML = '';
+  if (curUser) {
+    const back = document.createElement('span');
+    back.className = 'chip on';
+    back.textContent = '← वापस';
+    back.onclick = () => { curUser = null; drawChips(); loadFeed(); };
+    const who = document.createElement('span');
+    who.className = 'chip';
+    who.textContent = curName;
+    $('chips').appendChild(back); $('chips').appendChild(who);
+    if (isAdmin && curUser !== me.id) {
+      const x = document.createElement('span');
+      x.className = 'chip';
+      x.textContent = 'नाम हटाओ';
+      x.onclick = async () => {
+        if (!confirm('इस यूज़र का नाम हटा दें?')) return;
+        const r = await db.from('profiles').delete().eq('id', curUser);
+        if (r.error) { alert('गलती: ' + r.error.message); return; }
+        curUser = null; drawChips(); loadFeed();
+      };
+      $('chips').appendChild(x);
+    }
+    return;
+  }
   CATS.forEach(c => {
     const s = document.createElement('span');
     s.className = 'chip' + (c === curCat ? ' on' : '');
@@ -210,6 +244,27 @@ $('repSend').onclick = async () => {
   setTimeout(closeRep, 1300);
 };
 
+async function getNames(ids) {
+  const names = {};
+  const r = await db.from('profiles').select('id,name').in('id', [...new Set(ids)]);
+  (r.data || []).forEach(p => names[p.id] = p.name);
+  return names;
+}
+
+async function loadName() {
+  $('nameMsg').textContent = '';
+  const r = await db.from('profiles').select('name').eq('id', me.id);
+  if (r.error) { $('nameMsg').textContent = 'गलती: ' + r.error.message; return; }
+  $('myName').value = r.data.length ? r.data[0].name : '';
+}
+$('saveName').onclick = async () => {
+  const name = val('myName');
+  if (name.length < 2 || name.length > 30) { $('nameMsg').textContent = 'नाम 2 से 30 अक्षर का रखिए।'; return; }
+  $('nameMsg').textContent = 'सेव हो रहा है...';
+  const r = await db.from('profiles').upsert({ id: me.id, name: name });
+  $('nameMsg').textContent = r.error ? 'गलती: ' + r.error.message : 'हो गया। आपका नाम सेव हो गया।';
+};
+
 async function loadMine() {
   $('mylist').innerHTML = '<div class="card">लोड हो रहा है...</div>';
   const r = await db.from('videos').select('*').eq('user_id', me.id).order('created_at',{ascending:false});
@@ -230,17 +285,24 @@ async function loadMine() {
   });
 }
 
+let loadRun = 0;
 async function loadFeed() {
   updSnd();
   if (io) io.disconnect();
   $('feed').innerHTML = '<div class="msg">लोड हो रहा है...</div>';
-  const r = await db.from('videos').select('*').eq('status','approved').eq('category', curCat).order('created_at',{ascending:false});
+  const run = loadRun = loadRun + 1;
+  let q = db.from('videos').select('*').eq('status','approved');
+  q = curUser ? q.eq('user_id', curUser) : q.eq('category', curCat);
+  const r = await q.order('created_at',{ascending:false});
+  if (run !== loadRun) return;
   if (r.error) { $('feed').innerHTML = '<div class="msg">गलती: ' + r.error.message + '</div>'; return; }
-  if (!r.data.length) { $('feed').innerHTML = '<div class="msg">इस श्रेणी में अभी कोई वीडियो नहीं है, इन शा अल्लाह जल्द आएँगे।</div>'; return; }
+  if (!r.data.length) { $('feed').innerHTML = '<div class="msg">अभी कोई वीडियो नहीं है, इन शा अल्लाह जल्द आएँगे।</div>'; return; }
   const ids = r.data.map(v => v.id);
   const urls = await Promise.all(r.data.map(v => signed(v.path)));
   const lk = await db.from('video_likes').select('video_id,n').in('video_id', ids);
   const my = await db.from('likes').select('video_id').in('video_id', ids);
+  const names = await getNames(r.data.map(v => v.user_id));
+  if (run !== loadRun) return;
   const counts = {};
   (lk.data || []).forEach(x => counts[x.video_id] = x.n);
   const mine = new Set((my.data || []).map(x => x.video_id));
@@ -262,7 +324,14 @@ async function loadFeed() {
     vi.setAttribute('playsinline','');
     const c = document.createElement('div');
     c.className = 'cap';
-    c.textContent = v.title;
+    const by = document.createElement('span');
+    by.className = 'by';
+    const uname = names[v.user_id] || 'बिना नाम';
+    by.textContent = '👤 ' + uname;
+    by.onclick = e => { e.stopPropagation(); curUser = v.user_id; curName = uname; drawChips(); loadFeed(); };
+    const tt = document.createElement('div');
+    tt.textContent = v.title;
+    c.appendChild(by); c.appendChild(tt);
     const s = document.createElement('small');
     s.textContent = v.category;
     c.appendChild(s);
@@ -317,6 +386,7 @@ async function loadPending() {
   const r = await db.from('videos').select('*').eq('status','pending').order('created_at',{ascending:true});
   if (r.error) { $('pending').innerHTML = '<div class="card">गलती: ' + r.error.message + '</div>'; return; }
   if (!r.data.length) { $('pending').innerHTML = '<div class="card">कोई वीडियो इंतज़ार में नहीं है।</div>'; return; }
+  const names = await getNames(r.data.map(v => v.user_id));
   $('pending').innerHTML = '';
   for (const v of r.data) {
     const url = await signed(v.path);
@@ -325,7 +395,7 @@ async function loadPending() {
     const vi = document.createElement('video');
     vi.src = url; vi.controls = true; vi.preload = 'metadata'; vi.setAttribute('playsinline','');
     const t = document.createElement('div'); t.className = 'vt'; t.textContent = v.title;
-    const s = document.createElement('div'); s.className = 'vs'; s.textContent = v.category;
+    const s = document.createElement('div'); s.className = 'vs'; s.textContent = v.category + ' | ' + (names[v.user_id] || 'बिना नाम');
     const row = document.createElement('div'); row.className = 'row';
     const ok = document.createElement('button'); ok.className = 'ok'; ok.textContent = 'मंज़ूर करो';
     const no = document.createElement('button'); no.className = 'no'; no.textContent = 'हटाओ';
