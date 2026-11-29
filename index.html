@@ -51,6 +51,14 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 .meter{background:#fff;border:1px solid #D8D2BC;border-radius:14px;padding:14px;margin-top:16px;font-size:14px;line-height:1.7}
 .bar{height:14px;background:#E3EFE6;border-radius:7px;overflow:hidden;margin:6px 0}
 #fill{height:100%;width:0;background:#0F3D2E}
+.com{position:absolute;right:12px;bottom:180px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:700}
+#comBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:30;align-items:flex-end;justify-content:center}
+#comIn{background:#fff;border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:420px;max-height:80%;box-sizing:border-box;display:flex;flex-direction:column}
+#comList{overflow-y:auto;flex:1;min-height:60px;margin:12px 0}
+.cm{border-bottom:1px solid #D8D2BC;padding:8px 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.cm b{display:block;font-size:13px;color:#4A5F55}
+.cm button{width:auto;margin:4px 0 0;padding:6px 12px;font-size:12px;border-radius:12px}
+#comMsg{font-size:14px;line-height:1.5}
 .msg{height:100%;display:flex;align-items:center;justify-content:center;color:#F4F1E6;padding:24px;text-align:center;line-height:1.7;box-sizing:border-box}
 #repBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);z-index:30;align-items:center;justify-content:center}
 #repIn{background:#fff;border-radius:16px;padding:20px;width:86%;max-width:360px}
@@ -133,6 +141,15 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 <button id="repSend" class="ok">शिकायत भेजिए</button>
 <button id="repCancel" class="no">रद्द कीजिए</button>
 <div id="repMsg" style="font-size:14px;line-height:1.5"></div>
+</div></div>
+
+<div id="comBox"><div id="comIn">
+<div class="top" style="font-size:18px">कमेंट</div>
+<div id="comList"></div>
+<input id="comText" type="text" maxlength="300" placeholder="कमेंट लिखिए">
+<button id="comSend" class="ok">भेजिए</button>
+<button id="comClose" class="no">बंद कीजिए</button>
+<div id="comMsg"></div>
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -269,6 +286,55 @@ $('saveName').onclick = async () => {
   $('nameMsg').textContent = r.error ? 'गलती: ' + r.error.message : 'हो गया। आपका नाम सेव हो गया।';
 };
 
+let comId = null, comBtn = null;
+function openCom(id, btn) {
+  comId = id; comBtn = btn;
+  $('comText').value = ''; $('comMsg').textContent = '';
+  $('comBox').style.display = 'flex';
+  loadComments();
+}
+$('comClose').onclick = () => { $('comBox').style.display = 'none'; comId = null; };
+async function loadComments() {
+  const id = comId;
+  $('comList').textContent = 'लोड हो रहा है...';
+  const r = await db.from('comments').select('*').eq('video_id', id).order('created_at',{ascending:true});
+  if (id !== comId) return;
+  if (r.error) { $('comList').textContent = 'गलती: ' + r.error.message; return; }
+  comBtn.textContent = '💬 ' + r.data.length;
+  if (!r.data.length) { $('comList').textContent = 'अभी कोई कमेंट नहीं है।'; return; }
+  const names = await getNames(r.data.map(c => c.user_id));
+  if (id !== comId) return;
+  $('comList').innerHTML = '';
+  r.data.forEach(c => {
+    const d = document.createElement('div'); d.className = 'cm';
+    const n = document.createElement('b'); n.textContent = names[c.user_id] || 'बिना नाम';
+    const t = document.createElement('div'); t.textContent = c.body;
+    d.appendChild(n); d.appendChild(t);
+    if (isAdmin || c.user_id === me.id) {
+      const x = document.createElement('button'); x.className = 'no'; x.textContent = 'हटाओ';
+      x.onclick = async () => {
+        if (!confirm('यह कमेंट हटा दें?')) return;
+        const q = await db.from('comments').delete().eq('id', c.id);
+        if (q.error) alert('गलती: ' + q.error.message); else loadComments();
+      };
+      d.appendChild(x);
+    }
+    $('comList').appendChild(d);
+  });
+}
+$('comSend').onclick = async () => {
+  const body = val('comText');
+  if (!comId) return;
+  if (!body) { $('comMsg').textContent = 'पहले कुछ लिखिए।'; return; }
+  $('comSend').disabled = true;
+  $('comMsg').textContent = 'भेज रहे हैं...';
+  const r = await db.from('comments').insert({ video_id: comId, body: body });
+  $('comSend').disabled = false;
+  if (r.error) { $('comMsg').textContent = 'गलती: ' + r.error.message; return; }
+  $('comText').value = ''; $('comMsg').textContent = '';
+  loadComments();
+};
+
 async function loadMine() {
   $('mylist').innerHTML = '<div class="card">लोड हो रहा है...</div>';
   const r = await db.from('videos').select('*').eq('user_id', me.id).order('created_at',{ascending:false});
@@ -306,6 +372,9 @@ async function loadFeed() {
   const lk = await db.from('video_likes').select('video_id,n').in('video_id', ids);
   const my = await db.from('likes').select('video_id').in('video_id', ids);
   const names = await getNames(r.data.map(v => v.user_id));
+  const cm = await db.from('comments').select('video_id').in('video_id', ids);
+  const comCounts = {};
+  (cm.data || []).forEach(x => comCounts[x.video_id] = (comCounts[x.video_id] || 0) + 1);
   if (run !== loadRun) return;
   const counts = {};
   (lk.data || []).forEach(x => counts[x.video_id] = x.n);
@@ -366,10 +435,15 @@ async function loadFeed() {
       document.querySelectorAll('#feed video').forEach(x => x.muted = !soundOn);
       updSnd();
     };
-    d.appendChild(vi); d.appendChild(c); d.appendChild(lb); d.appendChild(rp);
+    const cb = document.createElement('button');
+    cb.className = 'com';
+    cb.textContent = '💬 ' + (comCounts[v.id] || 0);
+    cb.onclick = e => { e.stopPropagation(); openCom(v.id, cb); };
+    d.appendChild(vi); d.appendChild(c); d.appendChild(lb); d.appendChild(rp); d.appendChild(cb);
     if (isAdmin) {
       const ad = document.createElement('button');
       ad.className = 'adm';
+      ad.style.bottom = '232px';
       ad.textContent = 'हटाओ';
       ad.onclick = async e => {
         e.stopPropagation();
