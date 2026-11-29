@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halal Content ऐप इंस्टॉल</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0F3D2E">
+<style>
+body{margin:0;font-family:"Noto Sans Devanagari","Segoe UI",sans-serif;background:#F7F4EA;color:#0B2E22}
+.box{max-width:420px;margin:0 auto;padding:48px 20px;text-align:center}
+img{width:120px;height:120px;border-radius:28px}
+h1{font-size:26px;margin:20px 0 8px}
+p{font-size:16px;line-height:1.7;margin:0 0 20px}
+button,a.b{display:block;width:100%;box-sizing:border-box;padding:15px;border:0;border-radius:12px;font-size:17px;font-weight:700;margin-bottom:12px;text-decoration:none}
+#ins{background:#0F3D2E;color:#F4F1E6;display:none}
+a.b{background:#D9B45A;color:#0B2E22}
+.how{background:#E3EFE6;border-radius:14px;padding:16px;line-height:1.9;font-size:15px;text-align:left}
+</style>
+</head>
+<body>
+<div class="box">
+<img src="icon.svg" alt="Halal Content">
+<h1>Halal Content</h1>
+<p>बयानात, तिलावत, नात और तर्जुमा की रील। अपने फ़ोन में ऐप की तरह रखिए।</p>
+<button id="ins">ऐप इंस्टॉल कीजिए</button>
+<a class="b" href="index.html">ऐप खोलिए</a>
+<div class="how"><b>इंस्टॉल का बटन न दिखे तो:</b><br>1. ब्राउज़र के ऊपर तीन बिंदु (⋮) दबाइए।<br>2. "ऐप इंस्टॉल करें" या "होम स्क्रीन पर जोड़ें" दबाइए।<br>3. फिर "इंस्टॉल" दबाइए।</div>
+</div>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+let dp = null;
+const b = document.getElementById('ins');
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e; b.style.display = 'block'; });
+b.onclick = async () => { if (!dp) return; dp.prompt(); await dp.userChoice; dp = null; b.style.display = 'none'; };
+window.addEventListener('appinstalled', () => { b.style.display = 'none'; });
+</script>
+</body>
+</html>
