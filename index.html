@@ -39,11 +39,12 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 #feed{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
 .reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000}
 .reel video{width:100%;height:100%;object-fit:contain;background:#000}
-.cap{position:absolute;left:16px;right:100px;bottom:24px;color:#fff;font-size:17px;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
+.cap{position:absolute;left:16px;right:80px;bottom:24px;color:#fff;font-size:17px;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
 .cap small{display:block;color:#D9B45A;font-size:13px;margin-top:4px}
 .rep{position:absolute;right:12px;bottom:24px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:700}
-.lik{position:absolute;right:12px;bottom:76px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:700}
+.lik{position:absolute;right:12px;bottom:180px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:700}
 .lik.on{color:#FF6B81}
+.shr{position:absolute;right:12px;bottom:76px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:700}
 .adm{position:absolute;right:12px;bottom:128px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:#8A2D1F;color:#fff;font-size:13px;font-weight:700}
 .by{display:inline-block;pointer-events:auto;margin-bottom:6px;padding:6px 12px;border-radius:16px;background:rgba(0,0,0,.55);font-size:14px}
 #send2,#saveName{background:#0F3D2E;color:#F4F1E6}
@@ -59,6 +60,12 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 .cm b{display:block;font-size:13px;color:#4A5F55}
 .cm button{width:auto;margin:4px 0 0;padding:6px 12px;font-size:12px;border-radius:12px}
 #comMsg{font-size:14px;line-height:1.5}
+.side{position:absolute;right:8px;bottom:20px;z-index:7;display:flex;flex-direction:column;align-items:center;gap:18px}
+.side button{position:static;width:56px;margin:0;padding:0;background:none;border-radius:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;text-shadow:0 1px 4px #000}
+.side svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+.side .lik.on{color:#fff}
+.side .lik.on svg{fill:#FF3B5C;stroke:#FF3B5C}
+.side .adm{width:48px;height:48px;border-radius:24px;background:#8A2D1F;justify-content:center;text-shadow:none}
 .msg{height:100%;display:flex;align-items:center;justify-content:center;color:#F4F1E6;padding:24px;text-align:center;line-height:1.7;box-sizing:border-box}
 #repBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);z-index:30;align-items:center;justify-content:center}
 #repIn{background:#fff;border-radius:16px;padding:20px;width:86%;max-width:360px}
@@ -270,6 +277,28 @@ $('repSend').onclick = async () => {
   setTimeout(closeRep, 1300);
 };
 
+const ICONS = {
+  like: '<path d="M12 20s-8-4.9-8-10.7C4 6.4 6.1 4.5 8.5 4.5c1.5 0 2.8.8 3.5 2 .7-1.200 2-2 3.5-2 2.400 0 4.500 1.900 4.500 4.800C20 15.100 12 20 12 20z"/>',
+  com: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+  share: '<path d="M14 5l7 6-7 6v-4c-6 0-9 2-11 6 0-7 4-10 11-10z"/>',
+  report: '<path d="M5 21V4h13l-3 4.500 3 4.500H5"/>'
+};
+function act(btn, icon, label) {
+  btn.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS[icon] + '</svg><span></span>';
+  btn.querySelector('span').textContent = label;
+}
+
+async function shareApp(title) {
+  const url = location.origin + location.pathname;
+  const text = 'Halal Content पर देखिए: ' + title;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Halal Content', text: text, url: url }); } catch (e) {}
+    return;
+  }
+  try { await navigator.clipboard.writeText(text + ' ' + url); alert('लिंक कॉपी हो गया।'); }
+  catch (e) { prompt('यह लिंक कॉपी कीजिए:', url); }
+}
+
 async function getNames(ids) {
   const names = {};
   const r = await db.from('profiles').select('id,name').in('id', [...new Set(ids)]);
@@ -305,7 +334,7 @@ async function loadComments() {
   const r = await db.from('comments').select('*').eq('video_id', id).order('created_at',{ascending:true});
   if (id !== comId) return;
   if (r.error) { $('comList').textContent = 'गलती: ' + r.error.message; return; }
-  comBtn.textContent = '💬 ' + r.data.length;
+  act(comBtn, 'com', r.data.length);
   if (!r.data.length) { $('comList').textContent = 'अभी कोई कमेंट नहीं है।'; return; }
   const names = await getNames(r.data.map(c => c.user_id));
   if (id !== comId) return;
@@ -415,12 +444,12 @@ async function loadFeed() {
     c.appendChild(s);
     const rp = document.createElement('button');
     rp.className = 'rep';
-    rp.textContent = 'रिपोर्ट';
+    act(rp, 'report', 'रिपोर्ट');
     rp.onclick = e => { e.stopPropagation(); openRep(v.id); };
     let n = counts[v.id] || 0;
     let liked = mine.has(v.id);
     const lb = document.createElement('button');
-    const paint = () => { lb.className = 'lik' + (liked ? ' on' : ''); lb.textContent = (liked ? '♥ ' : '♡ ') + n; };
+    const paint = () => { lb.className = 'lik' + (liked ? ' on' : ''); act(lb, 'like', n); };
     paint();
     lb.onclick = async e => {
       e.stopPropagation();
@@ -442,13 +471,20 @@ async function loadFeed() {
     };
     const cb = document.createElement('button');
     cb.className = 'com';
-    cb.textContent = '💬 ' + (comCounts[v.id] || 0);
+    act(cb, 'com', comCounts[v.id] || 0);
     cb.onclick = e => { e.stopPropagation(); openCom(v.id, cb); };
-    d.appendChild(vi); d.appendChild(c); d.appendChild(lb); d.appendChild(rp); d.appendChild(cb);
+    const sh = document.createElement('button');
+    sh.className = 'shr';
+    act(sh, 'share', 'शेयर');
+    sh.onclick = e => { e.stopPropagation(); shareApp(v.title); };
+    const side = document.createElement('div');
+    side.className = 'side';
+    side.onclick = e => e.stopPropagation();
+    side.appendChild(lb); side.appendChild(cb); side.appendChild(sh); side.appendChild(rp);
+    d.appendChild(vi); d.appendChild(c); d.appendChild(side);
     if (isAdmin) {
       const ad = document.createElement('button');
       ad.className = 'adm';
-      ad.style.bottom = '180px';
       ad.textContent = 'हटाओ';
       ad.onclick = async e => {
         e.stopPropagation();
@@ -457,7 +493,7 @@ async function loadFeed() {
         const x = await db.from('videos').delete().eq('id', v.id);
         if (x.error) alert('गलती: ' + x.error.message); else loadFeed();
       };
-      d.appendChild(ad);
+      side.insertBefore(ad, lb);
     }
     $('feed').appendChild(d);
     io.observe(d);
