@@ -51,7 +51,7 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 .meter{background:#fff;border:1px solid #D8D2BC;border-radius:14px;padding:14px;margin-top:16px;font-size:14px;line-height:1.7}
 .bar{height:14px;background:#E3EFE6;border-radius:7px;overflow:hidden;margin:6px 0}
 #fill{height:100%;width:0;background:#0F3D2E}
-.com{position:absolute;right:12px;bottom:180px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:700}
+.com{position:absolute;right:12px;bottom:128px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:700}
 #comBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:30;align-items:flex-end;justify-content:center}
 #comIn{background:#fff;border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:420px;max-height:80%;box-sizing:border-box;display:flex;flex-direction:column}
 #comList{overflow-y:auto;flex:1;min-height:60px;margin:12px 0}
@@ -443,7 +443,7 @@ async function loadFeed() {
     if (isAdmin) {
       const ad = document.createElement('button');
       ad.className = 'adm';
-      ad.style.bottom = '232px';
+      ad.style.bottom = '180px';
       ad.textContent = 'हटाओ';
       ad.onclick = async e => {
         e.stopPropagation();
