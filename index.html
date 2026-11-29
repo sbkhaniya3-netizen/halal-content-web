@@ -1,176 +1,620 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halal Content</title>
 <style>
-#comBox{background:rgba(0,0,0,.5)!important}
-#comIn{border-radius:18px 18px 0 0!important;height:74%;max-height:74%!important;padding:0!important;animation:comUp .25s}
-@keyframes comUp{from{transform:translateY(100%)}to{transform:none}}
-.ch{text-align:center;font-weight:700;font-size:16px;padding:14px 44px;border-bottom:1px solid #E5E0CF;position:relative}
-#comX{position:absolute;right:6px;top:5px;width:38px;height:38px;margin:0;padding:0;background:none;font-size:22px;color:#0B2E22}
-#comList{margin:0!important;padding:4px 14px}
-.cr{display:flex;gap:10px;padding:10px 0}
-.cr.rp{margin-left:46px}
-.av{flex:none;width:36px;height:36px;border-radius:18px;background:#0F3D2E;color:#F4F1E6;display:flex;align-items:center;justify-content:center;font-weight:700}
-.rp .av{width:28px;height:28px;border-radius:14px;font-size:13px}
-.cb{flex:1;min-width:0}
-.cn{font-size:13px;color:#4A5F55;font-weight:700}
-.cn span{font-weight:400;margin-left:6px;font-size:12px}
-.ct{font-size:15px;line-height:1.5;overflow-wrap:anywhere}
-.ca{display:flex;gap:16px;margin-top:2px}
-.cr button{width:auto;margin:0;padding:4px 0;background:none;border-radius:0;font-size:13px;font-weight:700;color:#4A5F55}
-.cr button.del{color:#8A2D1F}
-.cr button.lk{flex:none;align-self:flex-start;display:flex;flex-direction:column;align-items:center;min-width:34px;font-size:12px;font-weight:400}
-.cr button.lk.on{color:#FF3B5C}
-.tg{display:block;width:auto;margin:0 0 6px 46px;padding:2px 0;background:none;border-radius:0;font-size:13px;font-weight:700;color:#4A5F55}
-#rpBar{display:none;justify-content:space-between;align-items:center;padding:6px 14px;background:#F3EFDD;font-size:13px}
-#rpX{width:auto;margin:0;padding:0 8px;background:none;font-size:18px;color:#0B2E22}
-.cf{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #E5E0CF;align-items:center}
-.cf input{width:auto;flex:1;margin:0;border-radius:22px;padding:12px 16px}
-.cf button{width:44px;height:44px;margin:0;padding:0;border-radius:22px;flex:none;background:#0F3D2E;color:#F4F1E6;font-size:20px}
+body{margin:0;font-family:"Noto Sans Devanagari","Segoe UI",sans-serif;background:#F7F4EA;color:#0B2E22}
+.box{max-width:420px;margin:0 auto;padding:60px 20px}
+h1{font-size:28px;margin:0 0 24px}
+input,select{width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border:1px solid #1D5A44;border-radius:12px;font-size:16px;background:#fff}
+button{width:100%;padding:15px;border:0;border-radius:12px;font-size:16px;font-weight:700;margin-bottom:10px}
+#signup{background:#0F3D2E;color:#F4F1E6}
+#login{background:#D9B45A;color:#0B2E22}
+#send{background:#0F3D2E;color:#F4F1E6}
+#msg,#upmsg{margin-top:14px;font-size:15px;line-height:1.5}
+#app{display:none;max-width:420px;margin:0 auto;padding:20px 16px 90px}
+.top{font-size:22px;font-weight:700}
+.who{font-size:13px;color:#4A5F55;margin-top:4px}
+.card{background:#0F3D2E;color:#F4F1E6;border-radius:16px;padding:24px;line-height:1.7;font-size:15px}
+.vid{background:#fff;border:1px solid #D8D2BC;border-radius:16px;padding:12px;margin-bottom:16px}
+.vid video{width:100%;border-radius:12px;background:#000}
+.vt{font-weight:700;margin:8px 0 2px}
+.vs{font-size:13px;color:#4A5F55;line-height:1.5}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{margin:0;padding:12px;font-size:14px}
+.ok{background:#0F3D2E;color:#F4F1E6}
+.no{background:#F3E1DC;color:#8A2D1F}
+.good{background:#E3EFE6;border-radius:14px;padding:16px;margin-top:16px;line-height:1.9}
+.bad{background:#F3E1DC;border-radius:14px;padding:16px;margin-top:16px;line-height:1.9}
+.nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;background:#0B2E22;z-index:10}
+.nav button{flex:1;margin:0;border-radius:0;background:none;color:#E8F1EA;padding:0;font-size:12px}
+label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
+#homeView{position:fixed;top:0;left:0;right:0;bottom:60px;background:#000;z-index:5}
+#chips{position:absolute;top:0;left:0;right:0;z-index:6;padding:14px 12px 28px;display:flex;gap:8px;overflow-x:auto;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,0))}
+.chip{background:rgba(255,255,255,.22);color:#fff;padding:9px 14px;border-radius:18px;font-size:14px;white-space:nowrap}
+.chip.on{background:#D9B45A;color:#0B2E22;font-weight:700}
+#snd{position:absolute;top:62px;right:12px;z-index:6;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:6px 10px;border-radius:12px}
+#feed{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+.reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#000}
+.reel video{width:100%;height:100%;object-fit:contain;background:#000}
+.cap{position:absolute;left:16px;right:80px;bottom:24px;color:#fff;font-size:17px;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
+.cap small{display:block;color:#D9B45A;font-size:13px;margin-top:4px}
+.rep{position:absolute;right:12px;bottom:24px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:700}
+.lik{position:absolute;right:12px;bottom:180px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:700}
+.lik.on{color:#FF6B81}
+.shr{position:absolute;right:12px;bottom:76px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:700}
+.adm{position:absolute;right:12px;bottom:128px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:#8A2D1F;color:#fff;font-size:13px;font-weight:700}
+.by{display:inline-block;pointer-events:auto;margin-bottom:6px;padding:6px 12px;border-radius:16px;background:rgba(0,0,0,.55);font-size:14px}
+#send2,#saveName{background:#0F3D2E;color:#F4F1E6}
+#nameMsg{font-size:14px;line-height:1.5;margin-bottom:8px}
+.meter{background:#fff;border:1px solid #D8D2BC;border-radius:14px;padding:14px;margin-top:16px;font-size:14px;line-height:1.7}
+.bar{height:14px;background:#E3EFE6;border-radius:7px;overflow:hidden;margin:6px 0}
+#fill{height:100%;width:0;background:#0F3D2E}
+.com{position:absolute;right:12px;bottom:128px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:700}
+#comBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:30;align-items:flex-end;justify-content:center}
+#comIn{background:#fff;border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:420px;max-height:80%;box-sizing:border-box;display:flex;flex-direction:column}
+#comList{overflow-y:auto;flex:1;min-height:60px;margin:12px 0}
+.cm{border-bottom:1px solid #D8D2BC;padding:8px 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.cm b{display:block;font-size:13px;color:#4A5F55}
+.cm button{width:auto;margin:4px 0 0;padding:6px 12px;font-size:12px;border-radius:12px}
+#comMsg{font-size:14px;line-height:1.5}
+.side{position:absolute;right:8px;bottom:20px;z-index:7;display:flex;flex-direction:column;align-items:center;gap:18px}
+.side button{position:static;width:56px;margin:0;padding:0;background:none;border-radius:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;text-shadow:0 1px 4px #000}
+.side svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+.side .lik.on{color:#fff}
+.side .lik.on svg{fill:#FF3B5C;stroke:#FF3B5C}
+.side .adm{width:48px;height:48px;border-radius:24px;background:#8A2D1F;justify-content:center;text-shadow:none}
+.msg{height:100%;display:flex;align-items:center;justify-content:center;color:#F4F1E6;padding:24px;text-align:center;line-height:1.7;box-sizing:border-box}
+#repBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);z-index:30;align-items:center;justify-content:center}
+#repIn{background:#fff;border-radius:16px;padding:20px;width:86%;max-width:360px}
+.mine{background:#fff;border:1px solid #D8D2BC;border-radius:14px;padding:14px;margin-bottom:10px}
+.st{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700}
+.st.p{background:#F7E7B4;color:#7A5B00}
+.st.a{background:#CFE8D6;color:#0F3D2E}
 </style>
+</head>
+<body>
+<div id="auth" class="box">
+<h1>Halal Content</h1>
+<input id="email" type="email" placeholder="ईमेल" autocapitalize="none">
+<input id="password" type="password" placeholder="पासवर्ड (कम से कम 6 अक्षर)">
+<button id="signup">नया अकाउंट बनाइए</button>
+<button id="login">लॉगिन कीजिए</button>
+<div id="msg"></div>
+</div>
+
+<div id="app">
+<div class="top">Halal Content</div>
+<div class="who" id="who"></div>
+<div id="homeView">
+<div id="chips"></div>
+<div id="snd"></div>
+<div id="feed"></div>
+</div>
+<div id="uploadView" style="display:none">
+<div class="top" style="margin:20px 0 10px">वीडियो अपलोड करें</div>
+<label>वीडियो चुनिए (30 MB तक)</label>
+<input id="file" type="file" accept="video/*">
+<label>श्रेणी</label>
+<select id="cat"><option>बयानात</option><option>तिलावत</option><option>नात</option><option>तर्जुमा</option></select>
+<label>शीर्षक</label>
+<input id="title" type="text" placeholder="वीडियो का शीर्षक">
+<button id="send">जाँच के लिए भेजिए</button>
+<div id="upmsg"></div>
+<div style="font-size:13px;color:#4A5F55;line-height:1.6">आपका वीडियो जाँच के बाद ही सबको दिखेगा। सिर्फ़ बयानात, तिलावत, नात और तर्जुमा के वीडियो भेजिए। सिर्फ़ अपना बनाया हुआ, या जिसकी इजाज़त हो, वही वीडियो डालिए।</div>
+</div>
+<div id="mineView" style="display:none">
+<div class="top" style="margin:20px 0 10px">मेरी प्रोफ़ाइल</div>
+<label>आपका नाम (सबको दिखेगा)</label>
+<input id="myName" type="text" maxlength="30" placeholder="अपना नाम लिखिए">
+<button id="saveName">नाम सेव कीजिए</button>
+<div id="nameMsg"></div>
+<div class="top" style="margin:20px 0 10px">मेरे वीडियो</div>
+<div id="mylist"></div>
+</div>
+<div id="adminView" style="display:none">
+<div class="meter"><b>वीडियो की जगह (1 GB)</b><div class="bar"><div id="fill"></div></div><div id="space"></div></div>
+<div class="top" style="margin:20px 0 10px">मंज़ूरी के इंतज़ार में</div>
+<div id="pending"></div>
+<div class="top" style="margin:24px 0 10px">शिकायतें</div>
+<div id="reports"></div>
+</div>
+<div id="rulesView" style="display:none">
+<div class="top" style="margin-top:20px">हलाल कंटेंट के नियम</div>
+<div class="good"><b>क्या चलेगा</b><br>बयानात<br>क़ुरान की तिलावत<br>क़ुरान का तर्जुमा और सूरतें<br>नात शरीफ़<br>सिर्फ़ अपना बनाया या इजाज़त वाला वीडियो</div>
+<div class="bad"><b>क्या नहीं चलेगा</b><br>नाच-गाना और बाजे<br>गेमिंग और खेल-कूद के वीडियो<br>अश्लील कंटेंट<br>दूसरों के बनाए वीडियो बिना इजाज़त</div>
+</div>
+<div class="nav">
+<button id="tHome">होम</button>
+<button id="tUp">अपलोड</button>
+<button id="tMine">मेरे</button>
+<button id="tAdmin" style="display:none">मंज़ूरी</button>
+<button id="tRules">नियम</button>
+<button id="tOut">लॉगआउट</button>
+</div>
+</div>
+
+<div id="repBox"><div id="repIn">
+<div class="top" style="font-size:18px">शिकायत का कारण</div>
+<select id="repWhy" style="margin-top:12px">
+<option>नाच-गाना या बाजे</option>
+<option>गेमिंग या खेल-कूद</option>
+<option>अश्लील कंटेंट</option>
+<option>गलत जानकारी</option>
+<option>कुछ और</option>
+</select>
+<button id="repSend" class="ok">शिकायत भेजिए</button>
+<button id="repCancel" class="no">रद्द कीजिए</button>
+<div id="repMsg" style="font-size:14px;line-height:1.5"></div>
+</div></div>
+
+<div id="comBox"><div id="comIn">
+<div class="top" style="font-size:18px">कमेंट</div>
+<div id="comList"></div>
+<input id="comText" type="text" maxlength="300" placeholder="कमेंट लिखिए">
+<button id="comSend" class="ok">भेजिए</button>
+<button id="comClose" class="no">बंद कीजिए</button>
+<div id="comMsg"></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-(function(){
-let replyTo = null;
-const openSet = new Set();
-$('comIn').innerHTML =
-  '<div class="ch"><span id="comHead">कमेंट</span><button id="comX">✕</button></div>' +
-  '<div id="comList"></div><div id="comMsg" style="padding:0 14px"></div>' +
-  '<div id="rpBar"><span id="rpTxt"></span><button id="rpX">✕</button></div>' +
-  '<div class="cf"><input id="comText" type="text" maxlength="300" placeholder="कमेंट जोड़िए...">' +
-  '<button id="comSend">➤</button></div>';
-function bar() {
-  $('rpBar').style.display = replyTo ? 'flex' : 'none';
-  $('rpTxt').textContent = replyTo ? replyTo.name + ' को जवाब दे रहे हैं' : '';
-  $('comText').placeholder = replyTo ? 'जवाब लिखिए...' : 'कमेंट जोड़िए...';
+const db = supabase.createClient(
+  'https://thgyhgnkhvulqkwaislb.supabase.co',
+  'sb_publishable_BlpKh-c-XFPdrsBoT8QueQ_NPIOoOC1'
+);
+const $ = id => document.getElementById(id);
+const val = id => $(id).value.trim();
+const CATS = ['बयानात','तिलावत','नात','तर्जुमा'];
+let curUser = null, curName = '';
+let me = null, isAdmin = false, curCat = CATS[0], soundOn = false, io = null, repId = null;
+
+function updSnd() { $('snd').textContent = soundOn ? 'आवाज़ चालू' : 'आवाज़ बंद: वीडियो दबाइए'; }
+function pauseAll() { document.querySelectorAll('#feed video').forEach(v => v.pause()); }
+async function delFile(path) {
+  const rm = await db.storage.from('videos').remove([path]);
+  if (rm.error || !rm.data || !rm.data.length) alert('वीडियो की फ़ाइल नहीं हटी। Supabase वाला कोड चलाइए।');
 }
-function shut() { $('comBox').style.display = 'none'; comId = null; }
-$('comX').onclick = shut;
-$('comBox').onclick = function (e) { if (e.target === $('comBox')) shut(); };
-$('rpX').onclick = function () { replyTo = null; bar(); };
-$('comText').onkeydown = function (e) { if (e.key === 'Enter') $('comSend').click(); };
-function ago(t) {
-  const s = (Date.now() - new Date(t)) / 1000;
-  if (s < 60) return 'अभी';
-  if (s < 3600) return Math.floor(s / 60) + ' मिनट पहले';
-  if (s < 86400) return Math.floor(s / 3600) + ' घंटे पहले';
-  return Math.floor(s / 86400) + ' दिन पहले';
+
+let shownId;
+async function show(session) {
+  me = session ? session.user : null;
+  const uid = me ? me.id : null;
+  if (uid === shownId) return;
+  shownId = uid;
+  $('comBox').style.display = 'none'; comId = null; closeRep();
+  $('auth').style.display = session ? 'none' : 'block';
+  $('app').style.display = session ? 'block' : 'none';
+  if (!session) { pauseAll(); return; }
+  $('who').textContent = session.user.email;
+  const a = await db.from('admins').select('user_id').eq('user_id', me.id);
+  isAdmin = !a.error && a.data && a.data.length > 0;
+  $('tAdmin').style.display = isAdmin ? 'block' : 'none';
+  curUser = null;
+  $('myName').value = ''; $('nameMsg').textContent = '';
+  drawChips();
+  loadFeed();
 }
-window.openCom = function (id, btn) {
-  comId = id; comBtn = btn; replyTo = null; bar();
+db.auth.getSession().then(r => show(r.data.session));
+db.auth.onAuthStateChange((e, s) => { if (e === 'SIGNED_IN' || e === 'SIGNED_OUT') show(s); });
+
+$('signup').onclick = async () => {
+  const { error } = await db.auth.signUp({ email: val('email'), password: val('password') });
+  $('msg').textContent = error ? 'गलती: ' + error.message : 'हो गया। अपने ईमेल में आया लिंक दबाकर पुष्टि कीजिए।';
+};
+$('login').onclick = async () => {
+  const { error } = await db.auth.signInWithPassword({ email: val('email'), password: val('password') });
+  $('msg').textContent = error ? 'गलती: ' + error.message : '';
+};
+
+function tab(n) {
+  ['home','upload','mine','admin','rules'].forEach(v => $(v + 'View').style.display = v === n ? 'block' : 'none');
+  document.querySelectorAll('video').forEach(v => v.pause());
+  if (n === 'home') { curUser = null; drawChips(); loadFeed(); }
+  if (n === 'mine') { loadName(); loadMine(); }
+  if (n === 'admin') { loadPending(); loadReports(); }
+}
+$('tHome').onclick = () => tab('home');
+$('tUp').onclick = () => tab('upload');
+$('tMine').onclick = () => tab('mine');
+$('tAdmin').onclick = () => tab('admin');
+$('tRules').onclick = () => tab('rules');
+$('tOut').onclick = () => { pauseAll(); db.auth.signOut(); };
+
+function drawChips() {
+  $('chips').innerHTML = '';
+  if (curUser) {
+    const back = document.createElement('span');
+    back.className = 'chip on';
+    back.textContent = '← वापस';
+    back.onclick = () => { curUser = null; drawChips(); loadFeed(); };
+    const who = document.createElement('span');
+    who.className = 'chip';
+    who.textContent = curName;
+    $('chips').appendChild(back); $('chips').appendChild(who);
+    if (isAdmin && curUser !== me.id) {
+      const x = document.createElement('span');
+      x.className = 'chip';
+      x.textContent = 'नाम हटाओ';
+      x.onclick = async () => {
+        if (!confirm('इस यूज़र का नाम हटा दें?')) return;
+        const r = await db.from('profiles').delete().eq('id', curUser);
+        if (r.error) { alert('गलती: ' + r.error.message); return; }
+        curUser = null; drawChips(); loadFeed();
+      };
+      $('chips').appendChild(x);
+    }
+    return;
+  }
+  CATS.forEach(c => {
+    const s = document.createElement('span');
+    s.className = 'chip' + (c === curCat ? ' on' : '');
+    s.textContent = c;
+    s.onclick = () => { curCat = c; drawChips(); loadFeed(); };
+    $('chips').appendChild(s);
+  });
+}
+
+async function signed(path) {
+  const r = await db.storage.from('videos').createSignedUrl(path, 3600);
+  return r.data ? r.data.signedUrl : '';
+}
+
+function openRep(id) { repId = id; $('repMsg').textContent = ''; $('repBox').style.display = 'flex'; }
+function closeRep() { $('repBox').style.display = 'none'; repId = null; }
+$('repCancel').onclick = closeRep;
+$('repSend').onclick = async () => {
+  if (!repId) return;
+  $('repMsg').textContent = 'भेज रहे हैं...';
+  const r = await db.from('reports').insert({ video_id: repId, reason: $('repWhy').value });
+  if (r.error) {
+    $('repMsg').textContent = r.error.code === '23505' ? 'आप इस वीडियो की शिकायत पहले ही कर चुके हैं।' : 'गलती: ' + r.error.message;
+    return;
+  }
+  $('repMsg').textContent = 'शुक्रिया। आपकी शिकायत हम तक पहुँच गई।';
+  setTimeout(closeRep, 1300);
+};
+
+const ICONS = {
+  like: '<path d="M12 20s-8-4.9-8-10.7C4 6.4 6.1 4.5 8.5 4.5c1.5 0 2.8.8 3.5 2 .7-1.200 2-2 3.5-2 2.400 0 4.500 1.900 4.500 4.800C20 15.100 12 20 12 20z"/>',
+  com: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+  share: '<path d="M14 5l7 6-7 6v-4c-6 0-9 2-11 6 0-7 4-10 11-10z"/>',
+  report: '<path d="M5 21V4h13l-3 4.500 3 4.500H5"/>'
+};
+function act(btn, icon, label) {
+  btn.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS[icon] + '</svg><span></span>';
+  btn.querySelector('span').textContent = label;
+}
+
+async function shareApp(title) {
+  const url = location.origin + location.pathname;
+  const text = 'Halal Content पर देखिए: ' + title;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Halal Content', text: text, url: url }); } catch (e) {}
+    return;
+  }
+  try { await navigator.clipboard.writeText(text + ' ' + url); alert('लिंक कॉपी हो गया।'); }
+  catch (e) { prompt('यह लिंक कॉपी कीजिए:', url); }
+}
+
+async function getNames(ids) {
+  const names = {};
+  const r = await db.from('profiles').select('id,name').in('id', [...new Set(ids)]);
+  (r.data || []).forEach(p => names[p.id] = p.name);
+  return names;
+}
+
+async function loadName() {
+  $('nameMsg').textContent = '';
+  const r = await db.from('profiles').select('name').eq('id', me.id);
+  if (r.error) { $('nameMsg').textContent = 'गलती: ' + r.error.message; return; }
+  $('myName').value = r.data.length ? r.data[0].name : '';
+}
+$('saveName').onclick = async () => {
+  const name = val('myName');
+  if (name.length < 2 || name.length > 30) { $('nameMsg').textContent = 'नाम 2 से 30 अक्षर का रखिए।'; return; }
+  $('nameMsg').textContent = 'सेव हो रहा है...';
+  const r = await db.from('profiles').upsert({ id: me.id, name: name });
+  $('nameMsg').textContent = r.error ? 'गलती: ' + r.error.message : 'हो गया। आपका नाम सेव हो गया।';
+};
+
+let comId = null, comBtn = null;
+function openCom(id, btn) {
+  comId = id; comBtn = btn;
   $('comText').value = ''; $('comMsg').textContent = '';
   $('comBox').style.display = 'flex';
   loadComments();
-};
-$('comSend').onclick = async function () {
-  const body = val('comText');
-  if (!comId || !body) return;
-  $('comSend').disabled = true;
-  const row = { video_id: comId, body: body };
-  if (replyTo) row.parent_id = replyTo.id;
-  const r = await db.from('comments').insert(row);
-  $('comSend').disabled = false;
-  if (r.error) { $('comMsg').textContent = 'गलती: ' + r.error.message; return; }
-  if (replyTo) openSet.add(String(replyTo.id));
-  replyTo = null; bar();
-  $('comText').value = ''; $('comMsg').textContent = '';
-  loadComments();
-};
-window.loadComments = async function () {
+}
+$('comClose').onclick = () => { $('comBox').style.display = 'none'; comId = null; };
+async function loadComments() {
   const id = comId;
   $('comList').textContent = 'लोड हो रहा है...';
-  const r = await db.from('comments').select('*').eq('video_id', id).order('created_at', { ascending: true });
+  const r = await db.from('comments').select('*').eq('video_id', id).order('created_at',{ascending:true});
   if (id !== comId) return;
   if (r.error) { $('comList').textContent = 'गलती: ' + r.error.message; return; }
-  const all = r.data;
-  act(comBtn, 'com', all.length);
-  $('comHead').textContent = 'कमेंट (' + all.length + ')';
-  if (!all.length) {
-    $('comList').innerHTML = '<div style="text-align:center;color:#4A5F55;padding:40px 0;line-height:1.7">अभी कोई कमेंट नहीं है।<br>पहला कमेंट आप कीजिए।</div>';
-    return;
-  }
-  const lr = await db.from('comment_likes').select('comment_id,user_id').in('comment_id', all.map(function (c) { return c.id; }));
-  const names = await getNames(all.map(function (c) { return c.user_id; }));
+  act(comBtn, 'com', r.data.length);
+  if (!r.data.length) { $('comList').textContent = 'अभी कोई कमेंट नहीं है।'; return; }
+  const names = await getNames(r.data.map(c => c.user_id));
   if (id !== comId) return;
-  const cnt = {}, mine = new Set(), kids = {}, tops = [];
-  (lr.data || []).forEach(function (x) {
-    const k = String(x.comment_id);
-    cnt[k] = (cnt[k] || 0) + 1;
-    if (x.user_id === me.id) mine.add(k);
-  });
-  all.forEach(function (c) {
-    if (c.parent_id) { const k = String(c.parent_id); (kids[k] = kids[k] || []).push(c); }
-    else tops.push(c);
-  });
-  tops.reverse();
-  function mk(c, isR) {
-    const nm = names[c.user_id] || 'बिना नाम';
-    const row = document.createElement('div'); row.className = 'cr' + (isR ? ' rp' : '');
-    const av = document.createElement('div'); av.className = 'av'; av.textContent = Array.from(nm)[0];
-    const cb = document.createElement('div'); cb.className = 'cb';
-    const cn = document.createElement('div'); cn.className = 'cn'; cn.textContent = nm;
-    const tm = document.createElement('span'); tm.textContent = ago(c.created_at); cn.appendChild(tm);
-    const ct = document.createElement('div'); ct.className = 'ct'; ct.textContent = c.body;
-    const ca = document.createElement('div'); ca.className = 'ca';
-    const rb = document.createElement('button'); rb.textContent = 'जवाब दीजिए';
-    rb.onclick = function () {
-      replyTo = { id: c.parent_id || c.id, name: nm }; bar();
-      $('comText').value = isR ? '@' + nm + ' ' : '';
-      $('comText').focus();
-    };
-    ca.appendChild(rb);
+  $('comList').innerHTML = '';
+  r.data.forEach(c => {
+    const d = document.createElement('div'); d.className = 'cm';
+    const n = document.createElement('b'); n.textContent = names[c.user_id] || 'बिना नाम';
+    const t = document.createElement('div'); t.textContent = c.body;
+    d.appendChild(n); d.appendChild(t);
     if (isAdmin || c.user_id === me.id) {
-      const x = document.createElement('button'); x.className = 'del'; x.textContent = 'हटाओ';
-      x.onclick = async function () {
+      const x = document.createElement('button'); x.className = 'no'; x.textContent = 'हटाओ';
+      x.onclick = async () => {
         if (!confirm('यह कमेंट हटा दें?')) return;
         const q = await db.from('comments').delete().eq('id', c.id);
         if (q.error) alert('गलती: ' + q.error.message); else loadComments();
       };
-      ca.appendChild(x);
+      d.appendChild(x);
     }
-    cb.appendChild(cn); cb.appendChild(ct); cb.appendChild(ca);
-    const k = String(c.id);
-    let n = cnt[k] || 0, lked = mine.has(k);
-    const lk = document.createElement('button');
-    const paint = function () {
-      lk.className = 'lk' + (lked ? ' on' : '');
-      lk.innerHTML = '<span style="font-size:20px">' + (lked ? '♥' : '♡') + '</span><span>' + n + '</span>';
-    };
+    $('comList').appendChild(d);
+  });
+}
+$('comSend').onclick = async () => {
+  const body = val('comText');
+  if (!comId) return;
+  if (!body) { $('comMsg').textContent = 'पहले कुछ लिखिए।'; return; }
+  $('comSend').disabled = true;
+  $('comMsg').textContent = 'भेज रहे हैं...';
+  const r = await db.from('comments').insert({ video_id: comId, body: body });
+  $('comSend').disabled = false;
+  if (r.error) { $('comMsg').textContent = 'गलती: ' + r.error.message; return; }
+  $('comText').value = ''; $('comMsg').textContent = '';
+  loadComments();
+};
+
+async function loadMine() {
+  $('mylist').innerHTML = '<div class="card">लोड हो रहा है...</div>';
+  const r = await db.from('videos').select('*').eq('user_id', me.id).order('created_at',{ascending:false});
+  if (r.error) { $('mylist').innerHTML = '<div class="card">गलती: ' + r.error.message + '</div>'; return; }
+  if (!r.data.length) { $('mylist').innerHTML = '<div class="card">आपने अभी कोई वीडियो नहीं भेजा है।</div>'; return; }
+  $('mylist').innerHTML = '';
+  r.data.forEach(v => {
+    const d = document.createElement('div');
+    d.className = 'mine';
+    const t = document.createElement('div'); t.className = 'vt'; t.textContent = v.title;
+    const s = document.createElement('div'); s.className = 'vs'; s.textContent = v.category;
+    const b = document.createElement('span');
+    const ok = v.status === 'approved';
+    b.className = 'st ' + (ok ? 'a' : 'p');
+    b.textContent = ok ? 'मंज़ूर' : 'जाँच में';
+    d.appendChild(t); d.appendChild(s); d.appendChild(b);
+    $('mylist').appendChild(d);
+  });
+}
+
+let loadRun = 0;
+async function loadFeed() {
+  updSnd();
+  if (io) io.disconnect();
+  $('feed').innerHTML = '<div class="msg">लोड हो रहा है...</div>';
+  const run = loadRun = loadRun + 1;
+  let q = db.from('videos').select('*').eq('status','approved');
+  q = curUser ? q.eq('user_id', curUser) : q.eq('category', curCat);
+  const r = await q.order('created_at',{ascending:false});
+  if (run !== loadRun) return;
+  if (r.error) { $('feed').innerHTML = '<div class="msg">गलती: ' + r.error.message + '</div>'; return; }
+  if (!r.data.length) { $('feed').innerHTML = '<div class="msg">अभी कोई वीडियो नहीं है, इन शा अल्लाह जल्द आएँगे।</div>'; return; }
+  const ids = r.data.map(v => v.id);
+  const urls = await Promise.all(r.data.map(v => signed(v.path)));
+  const lk = await db.from('video_likes').select('video_id,n').in('video_id', ids);
+  const my = await db.from('likes').select('video_id').in('video_id', ids);
+  const names = await getNames(r.data.map(v => v.user_id));
+  const cm = await db.from('comments').select('video_id').in('video_id', ids);
+  const comCounts = {};
+  (cm.data || []).forEach(x => comCounts[x.video_id] = (comCounts[x.video_id] || 0) + 1);
+  if (run !== loadRun) return;
+  const counts = {};
+  (lk.data || []).forEach(x => counts[x.video_id] = x.n);
+  const mine = new Set((my.data || []).map(x => x.video_id));
+  $('feed').innerHTML = '';
+  io = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target.querySelector('video');
+    if (e.isIntersecting) {
+      v.muted = !soundOn;
+      v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+    } else {
+      v.pause();
+    }
+  }), { root: $('feed'), threshold: 0.7 });
+  r.data.forEach((v, i) => {
+    const d = document.createElement('div');
+    d.className = 'reel';
+    const vi = document.createElement('video');
+    vi.src = urls[i]; vi.loop = true; vi.muted = true; vi.preload = 'metadata';
+    vi.setAttribute('playsinline','');
+    const c = document.createElement('div');
+    c.className = 'cap';
+    const by = document.createElement('span');
+    by.className = 'by';
+    const uname = names[v.user_id] || 'बिना नाम';
+    by.textContent = '👤 ' + uname;
+    by.onclick = e => { e.stopPropagation(); curUser = v.user_id; curName = uname; drawChips(); loadFeed(); };
+    const tt = document.createElement('div');
+    tt.textContent = v.title;
+    c.appendChild(by); c.appendChild(tt);
+    const s = document.createElement('small');
+    s.textContent = v.category;
+    c.appendChild(s);
+    const rp = document.createElement('button');
+    rp.className = 'rep';
+    act(rp, 'report', 'रिपोर्ट');
+    rp.onclick = e => { e.stopPropagation(); openRep(v.id); };
+    let n = counts[v.id] || 0;
+    let liked = mine.has(v.id);
+    const lb = document.createElement('button');
+    const paint = () => { lb.className = 'lik' + (liked ? ' on' : ''); act(lb, 'like', n); };
     paint();
-    lk.onclick = async function () {
-      lk.disabled = true;
-      let e;
-      if (lked) {
-        e = (await db.from('comment_likes').delete().eq('comment_id', c.id).eq('user_id', me.id)).error;
-        if (!e) { lked = false; n = Math.max(0, n - 1); }
+    lb.onclick = async e => {
+      e.stopPropagation();
+      lb.disabled = true;
+      if (liked) {
+        const x = await db.from('likes').delete().eq('video_id', v.id).eq('user_id', me.id);
+        if (!x.error) { liked = false; n = Math.max(0, n - 1); }
       } else {
-        e = (await db.from('comment_likes').insert({ comment_id: c.id })).error;
-        if (!e) { lked = true; n += 1; }
+        const x = await db.from('likes').insert({ video_id: v.id });
+        if (!x.error) { liked = true; n += 1; }
       }
-      lk.disabled = false;
-      if (e) $('comMsg').textContent = 'गलती: ' + e.message;
+      lb.disabled = false;
       paint();
     };
-    row.appendChild(av); row.appendChild(cb); row.appendChild(lk);
-    return row;
-  }
-  $('comList').innerHTML = '';
-  tops.forEach(function (c) {
-    const k = String(c.id);
-    $('comList').appendChild(mk(c, false));
-    const rs = kids[k] || [];
-    if (!rs.length) return;
-    const wrap = document.createElement('div');
-    wrap.style.display = openSet.has(k) ? 'block' : 'none';
-    rs.forEach(function (x) { wrap.appendChild(mk(x, true)); });
-    const tg = document.createElement('button'); tg.className = 'tg';
-    const lbl = function () { return wrap.style.display === 'none' ? '— ' + rs.length + ' जवाब देखिए' : '— जवाब छिपाइए'; };
-    tg.textContent = lbl();
-    tg.onclick = function () {
-      const show = wrap.style.display === 'none';
-      wrap.style.display = show ? 'block' : 'none';
-      if (show) openSet.add(k); else openSet.delete(k);
-      tg.textContent = lbl();
+    d.onclick = () => {
+      soundOn = !soundOn;
+      document.querySelectorAll('#feed video').forEach(x => x.muted = !soundOn);
+      updSnd();
     };
-    $('comList').appendChild(tg);
-    $('comList').appendChild(wrap);
+    const cb = document.createElement('button');
+    cb.className = 'com';
+    act(cb, 'com', comCounts[v.id] || 0);
+    cb.onclick = e => { e.stopPropagation(); openCom(v.id, cb); };
+    const sh = document.createElement('button');
+    sh.className = 'shr';
+    act(sh, 'share', 'शेयर');
+    sh.onclick = e => { e.stopPropagation(); shareApp(v.title); };
+    const side = document.createElement('div');
+    side.className = 'side';
+    side.onclick = e => e.stopPropagation();
+    side.appendChild(lb); side.appendChild(cb); side.appendChild(sh); side.appendChild(rp);
+    d.appendChild(vi); d.appendChild(c); d.appendChild(side);
+    if (isAdmin) {
+      const ad = document.createElement('button');
+      ad.className = 'adm';
+      ad.textContent = 'हटाओ';
+      ad.onclick = async e => {
+        e.stopPropagation();
+        if (!confirm('इस वीडियो को हमेशा के लिए हटा दें?')) return;
+        await delFile(v.path);
+        const x = await db.from('videos').delete().eq('id', v.id);
+        if (x.error) alert('गलती: ' + x.error.message); else loadFeed();
+      };
+      side.insertBefore(ad, lb);
+    }
+    $('feed').appendChild(d);
+    io.observe(d);
   });
+}
+
+async function loadSpace() {
+  $('space').textContent = 'गिन रहे हैं...';
+  $('fill').style.width = '0';
+  const r = await db.rpc('storage_used');
+  if (r.error) { $('space').textContent = 'गलती: ' + r.error.message; return; }
+  const used = Number(r.data) / 1048576;
+  const left = Math.max(0, 1024 - used);
+  const pc = Math.min(100, used / 1024 * 100);
+  $('fill').style.width = pc + '%';
+  $('fill').style.background = pc >= 80 ? '#8A2D1F' : '#0F3D2E';
+  $('space').textContent = 'भरी: ' + used.toFixed(1) + ' MB | बाक़ी: ' + left.toFixed(1) + ' MB (' + pc.toFixed(1) + '% भरी)' + (pc >= 80 ? ' | ध्यान दें: जगह ख़त्म होने वाली है।' : '');
+}
+
+let pendRun = 0, repRun = 0;
+async function loadPending() {
+  const run = ++pendRun;
+  loadSpace();
+  $('pending').innerHTML = '<div class="card">लोड हो रहा है...</div>';
+  const r = await db.from('videos').select('*').eq('status','pending').order('created_at',{ascending:true});
+  if (run !== pendRun) return;
+  if (r.error) { $('pending').innerHTML = '<div class="card">गलती: ' + r.error.message + '</div>'; return; }
+  if (!r.data.length) { $('pending').innerHTML = '<div class="card">कोई वीडियो इंतज़ार में नहीं है।</div>'; return; }
+  const names = await getNames(r.data.map(v => v.user_id));
+  $('pending').innerHTML = '';
+  for (const v of r.data) {
+    const url = await signed(v.path);
+    if (run !== pendRun) return;
+    const d = document.createElement('div');
+    d.className = 'vid';
+    const vi = document.createElement('video');
+    vi.src = url; vi.controls = true; vi.preload = 'metadata'; vi.setAttribute('playsinline','');
+    const t = document.createElement('div'); t.className = 'vt'; t.textContent = v.title;
+    const s = document.createElement('div'); s.className = 'vs'; s.textContent = v.category + ' | ' + (names[v.user_id] || 'बिना नाम');
+    const row = document.createElement('div'); row.className = 'row';
+    const ok = document.createElement('button'); ok.className = 'ok'; ok.textContent = 'मंज़ूर करो';
+    const no = document.createElement('button'); no.className = 'no'; no.textContent = 'हटाओ';
+    ok.onclick = async () => {
+      const u = await db.from('videos').update({ status: 'approved' }).eq('id', v.id);
+      if (u.error) alert('गलती: ' + u.error.message); else loadPending();
+    };
+    no.onclick = async () => {
+      if (!confirm('इस वीडियो को हटा दें?')) return;
+      await delFile(v.path);
+      const x = await db.from('videos').delete().eq('id', v.id);
+      if (x.error) alert('गलती: ' + x.error.message); else loadPending();
+    };
+    row.appendChild(ok); row.appendChild(no);
+    d.appendChild(vi); d.appendChild(t); d.appendChild(s); d.appendChild(row);
+    $('pending').appendChild(d);
+  }
+}
+
+async function loadReports() {
+  const run = ++repRun;
+  $('reports').innerHTML = '<div class="card">लोड हो रहा है...</div>';
+  const r = await db.from('reports').select('id,video_id,reason,created_at,videos(id,title,category,path)').order('created_at',{ascending:true});
+  if (run !== repRun) return;
+  if (r.error) { $('reports').innerHTML = '<div class="card">गलती: ' + r.error.message + '</div>'; return; }
+  const g = {};
+  r.data.forEach(x => {
+    if (!x.videos) return;
+    if (!g[x.video_id]) g[x.video_id] = { v: x.videos, why: [] };
+    g[x.video_id].why.push(x.reason);
+  });
+  const ids = Object.keys(g);
+  if (!ids.length) { $('reports').innerHTML = '<div class="card">अभी कोई शिकायत नहीं है।</div>'; return; }
+  $('reports').innerHTML = '';
+  for (const id of ids) {
+    const v = g[id].v;
+    const url = await signed(v.path);
+    if (run !== repRun) return;
+    const d = document.createElement('div');
+    d.className = 'vid';
+    const vi = document.createElement('video');
+    vi.src = url; vi.controls = true; vi.preload = 'metadata'; vi.setAttribute('playsinline','');
+    const t = document.createElement('div'); t.className = 'vt'; t.textContent = v.title;
+    const s = document.createElement('div'); s.className = 'vs';
+    s.textContent = v.category + ' | ' + g[id].why.length + ' शिकायत: ' + g[id].why.join(', ');
+    const row = document.createElement('div'); row.className = 'row';
+    const del = document.createElement('button'); del.className = 'no'; del.textContent = 'वीडियो हटाओ';
+    const clr = document.createElement('button'); clr.className = 'ok'; clr.textContent = 'शिकायत ख़ारिज करो';
+    del.onclick = async () => {
+      if (!confirm('इस वीडियो को हमेशा के लिए हटा दें?')) return;
+      await delFile(v.path);
+      const x = await db.from('videos').delete().eq('id', v.id);
+      if (x.error) alert('गलती: ' + x.error.message); else { loadReports(); loadSpace(); }
+    };
+    clr.onclick = async () => {
+      const x = await db.from('reports').delete().eq('video_id', v.id);
+      if (x.error) alert('गलती: ' + x.error.message); else loadReports();
+    };
+    row.appendChild(del); row.appendChild(clr);
+    d.appendChild(vi); d.appendChild(t); d.appendChild(s); d.appendChild(row);
+    $('reports').appendChild(d);
+  }
+}
+
+$('send').onclick = async () => {
+  const f = $('file').files[0];
+  const t = val('title');
+  if (!f) { $('upmsg').textContent = 'पहले वीडियो चुनिए।'; return; }
+  if (!t) { $('upmsg').textContent = 'शीर्षक लिखिए।'; return; }
+  if (f.size > 31457280) { $('upmsg').textContent = 'वीडियो 30 MB से बड़ा है।'; return; }
+  $('send').disabled = true;
+  $('upmsg').textContent = 'भेज रहे हैं... थोड़ा रुकिए।';
+  const ext = (f.name.split('.').pop() || 'mp4').toLowerCase();
+  const path = me.id + '/' + Date.now() + '.' + ext;
+  const up = await db.storage.from('videos').upload(path, f);
+  if (up.error) { $('send').disabled = false; $('upmsg').textContent = 'गलती: ' + up.error.message; return; }
+  const ins = await db.from('videos').insert({ title: t, category: $('cat').value, path: path });
+  $('send').disabled = false;
+  if (ins.error) { await db.storage.from('videos').remove([path]); $('upmsg').textContent = 'गलती: ' + ins.error.message; return; }
+  $('upmsg').textContent = 'हो गया। आपका वीडियो जाँच में है।';
+  $('file').value = ''; $('title').value = '';
 };
-})();
-                    </script>
+</script>
+</body>
+  </html>
