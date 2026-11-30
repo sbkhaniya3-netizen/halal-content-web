@@ -69,7 +69,7 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 .empty{text-align:center;color:#777;padding:48px 10px}
 .cm{display:flex;gap:10px;padding:10px 0;align-items:flex-start;overflow-wrap:anywhere}
 .cm.re{margin-left:46px}
-.av{flex:none;width:36px;height:36px;border-radius:18px;background:#0F3D2E;color:#F4F1E6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.av{flex:none;width:36px;height:36px;border-radius:18px;background:#0F3D2E;color:#F4F1E6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;background-size:cover;background-position:center}
 .cm.re .av{width:28px;height:28px;border-radius:14px;font-size:12px}
 .cbody{flex:1;min-width:0}
 .cname{font-size:13px;font-weight:700}
@@ -95,7 +95,7 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 #pTop{display:flex;align-items:center;gap:12px;padding:12px 14px;font-size:18px;font-weight:700;border-bottom:1px solid #eee}
 #pTop button{width:auto;margin:0;padding:4px 8px;background:none;font-size:22px;color:#111}
 #pHead{display:flex;align-items:center;gap:14px;padding:16px 14px 8px}
-#pAv{flex:none;width:80px;height:80px;border-radius:40px;background:#0F3D2E;color:#F4F1E6;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700}
+#pAv{flex:none;width:80px;height:80px;border-radius:40px;background:#0F3D2E;color:#F4F1E6;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;background-size:cover;background-position:center}
 .stat{flex:1;text-align:center;font-size:12px}
 .stat b{display:block;font-size:18px}
 #pName{padding:0 14px;font-weight:700}
@@ -111,6 +111,10 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 .pmsg{grid-column:1/-1;text-align:center;color:#777;padding:40px 14px}
 textarea{width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border:1px solid #1D5A44;border-radius:12px;font:inherit;font-size:16px;background:#fff;resize:vertical}
 #myProf{background:#D9B45A;color:#0B2E22}
+#mePic{flex:none;width:80px;height:80px;border-radius:40px;background:#0F3D2E;color:#F4F1E6;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;background-size:cover;background-position:center}
+#avPick{background:#D9B45A;color:#0B2E22;padding:11px;font-size:14px}
+#avDel{background:#F3E1DC;color:#8A2D1F;padding:11px;font-size:14px;margin-bottom:0}
+#avMsg{font-size:14px;line-height:1.5;margin-bottom:8px}
 .msg{height:100%;display:flex;align-items:center;justify-content:center;color:#F4F1E6;padding:24px;text-align:center;line-height:1.7;box-sizing:border-box}
 #repBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);z-index:30;align-items:center;justify-content:center}
 #repIn{background:#fff;border-radius:16px;padding:20px;width:86%;max-width:360px}
@@ -163,6 +167,9 @@ textarea{width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border
 </div>
 <div id="mineView" style="display:none">
 <div class="top" style="margin:20px 0 10px">मेरी प्रोफ़ाइल</div>
+<div style="display:flex;align-items:center;gap:14px;margin:14px 0 6px"><div id="mePic"></div><div style="flex:1"><button id="avPick">फ़ोटो चुनिए</button><button id="avDel">फ़ोटो हटाइए</button></div></div>
+<input id="avFile" type="file" accept="image/*" style="display:none">
+<div id="avMsg"></div>
 <label>आपका नाम (सबको दिखेगा)</label>
 <input id="myName" type="text" maxlength="30" placeholder="अपना नाम लिखिए">
 <label>अपने बारे में (150 अक्षर तक)</label>
@@ -227,9 +234,18 @@ const db = supabase.createClient(
 const $ = id => document.getElementById(id);
 const val = id => $(id).value.trim();
 const CATS = ['बयानात','तिलावत','नात','तर्जुमा'];
+const AVBASE = 'https://thgyhgnkhvulqkwaislb.supabase.co/storage/v1/object/public/avatars/';
+const avs = {};
+let myAvUrl = null, hasProf = false;
 let curUser = null, curName = '';
 let me = null, isAdmin = false, curCat = CATS[0], soundOn = false, io = null, repId = null;
 
+function setAv(el, url, name) {
+  el.textContent = '';
+  el.style.backgroundImage = '';
+  if (url && String(url).indexOf(AVBASE) === 0) el.style.backgroundImage = 'url("' + url + '")';
+  else el.textContent = letter(name);
+}
 function updSnd() { $('snd').textContent = soundOn ? 'आवाज़ चालू' : 'आवाज़ बंद: वीडियो दबाइए'; }
 function pauseAll() { document.querySelectorAll('#feed video').forEach(v => v.pause()); }
 async function delFile(path) {
@@ -254,6 +270,8 @@ async function show(session) {
   $('tAdmin').style.display = isAdmin ? 'block' : 'none';
   curUser = null;
   $('myName').value = ''; $('myBio').value = ''; $('nameMsg').textContent = '';
+  myAvUrl = null; hasProf = false; $('avMsg').textContent = '';
+  $('mePic').textContent = ''; $('mePic').style.backgroundImage = '';
   closeProfile();
   if (wantV) {
     const w = await db.from('videos').select('id,category').eq('id', wantV).eq('status','approved');
@@ -370,12 +388,13 @@ async function openProfile(uid) {
   $('profView').style.display = 'block';
   $('profView').scrollTop = 0;
   ['pTitle','pName','pBio','pAv'].forEach(i => $(i).textContent = '');
+  $('pAv').style.backgroundImage = '';
   ['pVids','pFers','pFing'].forEach(i => $(i).textContent = '…');
   $('pBtns').innerHTML = '';
   $('pGrid').innerHTML = '<div class="pmsg">लोड हो रहा है...</div>';
   const count = col => db.from('follows').select(col, { count: 'exact', head: true }).eq(col, uid);
   const [p, vids, fers, fing, mine] = await Promise.all([
-    db.from('profiles').select('name,bio').eq('id', uid),
+    db.from('profiles').select('name,bio,avatar_url').eq('id', uid),
     db.from('videos').select('*').eq('status','approved').eq('user_id', uid).order('created_at',{ascending:false}),
     count('following_id'),
     count('follower_id'),
@@ -390,7 +409,7 @@ async function openProfile(uid) {
   $('pTitle').textContent = name;
   $('pName').textContent = name;
   $('pBio').textContent = prof.bio || '';
-  $('pAv').textContent = letter(prof.name);
+  setAv($('pAv'), prof.avatar_url, prof.name);
   $('pVids').textContent = vids.data.length;
   let followers = fers.count || 0;
   let following = (mine.data || []).length > 0;
@@ -442,24 +461,79 @@ async function openProfile(uid) {
 
 async function getNames(ids) {
   const names = {};
-  const r = await db.from('profiles').select('id,name').in('id', [...new Set(ids)]);
-  (r.data || []).forEach(p => names[p.id] = p.name);
+  const r = await db.from('profiles').select('id,name,avatar_url').in('id', [...new Set(ids)]);
+  (r.data || []).forEach(p => { names[p.id] = p.name; avs[p.id] = p.avatar_url; });
   return names;
 }
 
 async function loadName() {
   $('nameMsg').textContent = '';
-  const r = await db.from('profiles').select('name,bio').eq('id', me.id);
+  const r = await db.from('profiles').select('name,bio,avatar_url').eq('id', me.id);
   if (r.error) { $('nameMsg').textContent = 'गलती: ' + r.error.message; return; }
-  $('myName').value = r.data.length ? r.data[0].name : '';
-  $('myBio').value = r.data.length ? r.data[0].bio || '' : '';
+  hasProf = r.data.length > 0;
+  $('myName').value = hasProf ? r.data[0].name : '';
+  $('myBio').value = hasProf ? r.data[0].bio || '' : '';
+  myAvUrl = hasProf ? r.data[0].avatar_url || null : null;
+  setAv($('mePic'), myAvUrl, hasProf ? r.data[0].name : me.email);
 }
 $('saveName').onclick = async () => {
   const name = val('myName');
   if (name.length < 2 || name.length > 30) { $('nameMsg').textContent = 'नाम 2 से 30 अक्षर का रखिए।'; return; }
   $('nameMsg').textContent = 'सेव हो रहा है...';
   const r = await db.from('profiles').upsert({ id: me.id, name: name, bio: val('myBio') });
+  if (!r.error) { hasProf = true; if (!myAvUrl) setAv($('mePic'), null, name); }
   $('nameMsg').textContent = r.error ? 'गलती: ' + r.error.message : 'हो गया। आपकी प्रोफ़ाइल सेव हो गई।';
+};
+
+function squarePic(f) {
+  return new Promise((ok, bad) => {
+    const img = new Image();
+    const u = URL.createObjectURL(f);
+    img.onload = () => {
+      const s = Math.min(img.width, img.height);
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
+      URL.revokeObjectURL(u);
+      c.toBlob(b => b ? ok(b) : bad(new Error('x')), 'image/jpeg', 0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); bad(new Error('x')); };
+    img.src = u;
+  });
+}
+$('avPick').onclick = () => {
+  if (!hasProf) { $('avMsg').textContent = 'पहले अपना नाम सेव कीजिए, फिर फ़ोटो लगाइए।'; return; }
+  $('avMsg').textContent = '';
+  $('avFile').click();
+};
+$('avFile').onchange = async () => {
+  const f = $('avFile').files[0];
+  $('avFile').value = '';
+  if (!f) return;
+  if (!f.type || f.type.indexOf('image/') !== 0) { $('avMsg').textContent = 'सिर्फ़ फ़ोटो चुनिए।'; return; }
+  $('avMsg').textContent = 'फ़ोटो भेज रहे हैं...';
+  let blob;
+  try { blob = await squarePic(f); }
+  catch (e) { $('avMsg').textContent = 'यह फ़ोटो नहीं खुली। दूसरी फ़ोटो चुनिए।'; return; }
+  const path = me.id + '/avatar.jpg';
+  const up = await db.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+  if (up.error) { $('avMsg').textContent = 'गलती: ' + up.error.message; return; }
+  const url = db.storage.from('avatars').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
+  const r = await db.from('profiles').update({ avatar_url: url }).eq('id', me.id);
+  if (r.error) { $('avMsg').textContent = 'गलती: ' + r.error.message; return; }
+  myAvUrl = url; avs[me.id] = url;
+  setAv($('mePic'), url, val('myName') || me.email);
+  $('avMsg').textContent = 'हो गया। आपकी फ़ोटो लग गई।';
+};
+$('avDel').onclick = async () => {
+  if (!myAvUrl) { $('avMsg').textContent = 'अभी कोई फ़ोटो लगी नहीं है।'; return; }
+  if (!confirm('अपनी फ़ोटो हटा दें?')) return;
+  const r = await db.from('profiles').update({ avatar_url: null }).eq('id', me.id);
+  if (r.error) { $('avMsg').textContent = 'गलती: ' + r.error.message; return; }
+  await db.storage.from('avatars').remove([me.id + '/avatar.jpg']);
+  myAvUrl = null; avs[me.id] = null;
+  setAv($('mePic'), null, val('myName') || me.email);
+  $('avMsg').textContent = 'फ़ोटो हटा दी गई।';
 };
 
 let comId = null, comBtn = null, replyTo = null, comRun = 0;
@@ -492,8 +566,8 @@ function openCom(id, btn) {
   $('comBox').style.display = 'flex';
   $('comList').innerHTML = '';
   openThreads.clear();
-  $('myAv').textContent = '';
-  getNames([me.id]).then(n => $('myAv').textContent = letter(n[me.id] || me.email));
+  $('myAv').textContent = ''; $('myAv').style.backgroundImage = '';
+  getNames([me.id]).then(n => setAv($('myAv'), avs[me.id], n[me.id] || me.email));
   loadComments();
 }
 $('comClose').onclick = () => { $('comBox').style.display = 'none'; comId = null; };
@@ -517,7 +591,7 @@ async function loadComments() {
   const draw = (c, isReply) => {
     const name = names[c.user_id] || 'बिना नाम';
     const d = document.createElement('div'); d.className = 'cm' + (isReply ? ' re' : '');
-    const av = document.createElement('div'); av.className = 'av'; av.textContent = letter(names[c.user_id]);
+    const av = document.createElement('div'); av.className = 'av'; setAv(av, avs[c.user_id], names[c.user_id]);
     const body = document.createElement('div'); body.className = 'cbody';
     const n = document.createElement('div'); n.className = 'cname'; n.textContent = name;
     const when = document.createElement('span'); when.textContent = ago(c.created_at); n.appendChild(when);
