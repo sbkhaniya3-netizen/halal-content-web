@@ -47,8 +47,10 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 .shr{position:absolute;right:12px;bottom:76px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:700}
 .adm{position:absolute;right:12px;bottom:128px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:#8A2D1F;color:#fff;font-size:13px;font-weight:700}
 .by{display:inline-flex;align-items:center;gap:8px;pointer-events:auto;margin-bottom:0;padding:4px 14px 4px 4px;border-radius:24px;background:rgba(0,0,0,.55);font-size:14px;text-shadow:none}
-.byrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
-.fbtn{pointer-events:auto;width:auto;margin:0;padding:7px 14px;border-radius:10px;border:1.5px solid #fff;background:none;color:#fff;font-size:13px;font-weight:700;text-shadow:none}
+.byrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:nowrap}
+.byrow .by{min-width:0}
+.by span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbtn{flex:none;white-space:nowrap;pointer-events:auto;width:auto;margin:0;padding:6px 12px;border-radius:10px;border:1.5px solid #fff;background:none;color:#fff;font-size:13px;font-weight:700;text-shadow:none}
 .fbtn.on{border-color:rgba(255,255,255,.5);color:rgba(255,255,255,.8)}
 .by .av{width:34px;height:34px;border-radius:17px;font-size:15px;border:1.5px solid #fff;box-sizing:border-box}
 #send2,#saveName{background:#0F3D2E;color:#F4F1E6}
