@@ -238,6 +238,7 @@ async function delFile(path) {
 }
 
 let shownId;
+let wantV = new URLSearchParams(location.search).get('v');
 async function show(session) {
   me = session ? session.user : null;
   const uid = me ? me.id : null;
@@ -254,6 +255,14 @@ async function show(session) {
   curUser = null;
   $('myName').value = ''; $('myBio').value = ''; $('nameMsg').textContent = '';
   closeProfile();
+  if (wantV) {
+    const w = await db.from('videos').select('id,category').eq('id', wantV).eq('status','approved');
+    if (shownId !== uid) return;
+    if (w.data && w.data.length) { curCat = w.data[0].category; startId = w.data[0].id; }
+    else alert('यह वीडियो नहीं मिला।');
+    wantV = null;
+    history.replaceState(null, '', location.pathname);
+  }
   drawChips();
   loadFeed();
 }
@@ -337,8 +346,8 @@ function act(btn, icon, label) {
   btn.querySelector('span').textContent = label;
 }
 
-async function shareApp(title) {
-  const url = location.origin + location.pathname;
+async function shareApp(title, vid) {
+  const url = location.origin + location.pathname + (vid ? '?v=' + encodeURIComponent(vid) : '');
   const text = 'Halal Content पर देखिए: ' + title;
   if (navigator.share) {
     try { await navigator.share({ title: 'Halal Content', text: text, url: url }); } catch (e) {}
@@ -681,7 +690,7 @@ async function loadFeed() {
     const sh = document.createElement('button');
     sh.className = 'shr';
     act(sh, 'share', 'शेयर');
-    sh.onclick = e => { e.stopPropagation(); shareApp(v.title); };
+    sh.onclick = e => { e.stopPropagation(); shareApp(v.title, v.id); };
     const side = document.createElement('div');
     side.className = 'side';
     side.onclick = e => e.stopPropagation();
