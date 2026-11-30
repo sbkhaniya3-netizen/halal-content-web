@@ -90,6 +90,27 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 #comIn #comSend{color:#0F7A55;font-weight:700;font-size:14px;padding-left:10px}
 #comIn #comSend:disabled{opacity:.4}
 #comMsg{font-size:13px;text-align:center;color:#8A2D1F}
+#profView{display:none;position:fixed;top:0;left:0;right:0;bottom:60px;background:#fff;color:#111;z-index:8;overflow-y:auto}
+#profIn{max-width:420px;margin:0 auto}
+#pTop{display:flex;align-items:center;gap:12px;padding:12px 14px;font-size:18px;font-weight:700;border-bottom:1px solid #eee}
+#pTop button{width:auto;margin:0;padding:4px 8px;background:none;font-size:22px;color:#111}
+#pHead{display:flex;align-items:center;gap:14px;padding:16px 14px 8px}
+#pAv{flex:none;width:80px;height:80px;border-radius:40px;background:#0F3D2E;color:#F4F1E6;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700}
+.stat{flex:1;text-align:center;font-size:12px}
+.stat b{display:block;font-size:18px}
+#pName{padding:0 14px;font-weight:700}
+#pBio{padding:2px 14px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+#pBtns{display:flex;gap:8px;padding:12px 14px}
+#pBtns button{flex:1;margin:0;padding:10px;font-size:14px;border-radius:10px;background:#0F3D2E;color:#F4F1E6}
+#pBtns button.plain{background:#eee;color:#111}
+#pBtns button.no{background:#F3E1DC;color:#8A2D1F}
+#pGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;border-top:1px solid #eee;padding-top:2px}
+.tile{position:relative;aspect-ratio:3/4;background:#222;overflow:hidden}
+.tile video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.tile span{position:absolute;left:6px;right:6px;bottom:4px;color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmsg{grid-column:1/-1;text-align:center;color:#777;padding:40px 14px}
+textarea{width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border:1px solid #1D5A44;border-radius:12px;font:inherit;font-size:16px;background:#fff;resize:vertical}
+#myProf{background:#D9B45A;color:#0B2E22}
 .msg{height:100%;display:flex;align-items:center;justify-content:center;color:#F4F1E6;padding:24px;text-align:center;line-height:1.7;box-sizing:border-box}
 #repBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);z-index:30;align-items:center;justify-content:center}
 #repIn{background:#fff;border-radius:16px;padding:20px;width:86%;max-width:360px}
@@ -117,6 +138,17 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 <div id="snd"></div>
 <div id="feed"></div>
 </div>
+<div id="profView"><div id="profIn">
+<div id="pTop"><button id="pBack" aria-label="वापस">←</button><span id="pTitle"></span></div>
+<div id="pHead"><div id="pAv"></div>
+<div class="stat"><b id="pVids">0</b>वीडियो</div>
+<div class="stat"><b id="pFers">0</b>फ़ॉलोअर</div>
+<div class="stat"><b id="pFing">0</b>फ़ॉलोइंग</div></div>
+<div id="pName"></div>
+<div id="pBio"></div>
+<div id="pBtns"></div>
+<div id="pGrid"></div>
+</div></div>
 <div id="uploadView" style="display:none">
 <div class="top" style="margin:20px 0 10px">वीडियो अपलोड करें</div>
 <label>वीडियो चुनिए (30 MB तक)</label>
@@ -133,8 +165,11 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 <div class="top" style="margin:20px 0 10px">मेरी प्रोफ़ाइल</div>
 <label>आपका नाम (सबको दिखेगा)</label>
 <input id="myName" type="text" maxlength="30" placeholder="अपना नाम लिखिए">
-<button id="saveName">नाम सेव कीजिए</button>
+<label>अपने बारे में (150 अक्षर तक)</label>
+<textarea id="myBio" maxlength="150" rows="3" placeholder="अपने बारे में दो लाइन लिखिए"></textarea>
+<button id="saveName">प्रोफ़ाइल सेव कीजिए</button>
 <div id="nameMsg"></div>
+<button id="myProf">मेरी प्रोफ़ाइल देखिए</button>
 <div class="top" style="margin:20px 0 10px">मेरे वीडियो</div>
 <div id="mylist"></div>
 </div>
@@ -217,7 +252,8 @@ async function show(session) {
   isAdmin = !a.error && a.data && a.data.length > 0;
   $('tAdmin').style.display = isAdmin ? 'block' : 'none';
   curUser = null;
-  $('myName').value = ''; $('nameMsg').textContent = '';
+  $('myName').value = ''; $('myBio').value = ''; $('nameMsg').textContent = '';
+  closeProfile();
   drawChips();
   loadFeed();
 }
@@ -234,6 +270,7 @@ $('login').onclick = async () => {
 };
 
 function tab(n) {
+  closeProfile();
   ['home','upload','mine','admin','rules'].forEach(v => $(v + 'View').style.display = v === n ? 'block' : 'none');
   document.querySelectorAll('video').forEach(v => v.pause());
   if (n === 'home') { curUser = null; drawChips(); loadFeed(); }
@@ -253,23 +290,11 @@ function drawChips() {
     const back = document.createElement('span');
     back.className = 'chip on';
     back.textContent = '← वापस';
-    back.onclick = () => { curUser = null; drawChips(); loadFeed(); };
+    back.onclick = () => openProfile(curUser);
     const who = document.createElement('span');
     who.className = 'chip';
     who.textContent = curName;
     $('chips').appendChild(back); $('chips').appendChild(who);
-    if (isAdmin && curUser !== me.id) {
-      const x = document.createElement('span');
-      x.className = 'chip';
-      x.textContent = 'नाम हटाओ';
-      x.onclick = async () => {
-        if (!confirm('इस यूज़र का नाम हटा दें?')) return;
-        const r = await db.from('profiles').delete().eq('id', curUser);
-        if (r.error) { alert('गलती: ' + r.error.message); return; }
-        curUser = null; drawChips(); loadFeed();
-      };
-      $('chips').appendChild(x);
-    }
     return;
   }
   CATS.forEach(c => {
@@ -323,6 +348,89 @@ async function shareApp(title) {
   catch (e) { prompt('यह लिंक कॉपी कीजिए:', url); }
 }
 
+let profId = null, profRun = 0, startId = null;
+function closeProfile() { profId = null; profRun++; $('profView').style.display = 'none'; }
+$('pBack').onclick = () => { closeProfile(); curUser = null; drawChips(); loadFeed(); };
+$('myProf').onclick = () => { tab('home'); openProfile(me.id); };
+
+async function openProfile(uid) {
+  profId = uid;
+  const run = ++profRun;
+  loadRun++;
+  pauseAll();
+  $('profView').style.display = 'block';
+  $('profView').scrollTop = 0;
+  ['pTitle','pName','pBio','pAv'].forEach(i => $(i).textContent = '');
+  ['pVids','pFers','pFing'].forEach(i => $(i).textContent = '…');
+  $('pBtns').innerHTML = '';
+  $('pGrid').innerHTML = '<div class="pmsg">लोड हो रहा है...</div>';
+  const count = col => db.from('follows').select(col, { count: 'exact', head: true }).eq(col, uid);
+  const [p, vids, fers, fing, mine] = await Promise.all([
+    db.from('profiles').select('name,bio').eq('id', uid),
+    db.from('videos').select('*').eq('status','approved').eq('user_id', uid).order('created_at',{ascending:false}),
+    count('following_id'),
+    count('follower_id'),
+    db.from('follows').select('following_id').eq('follower_id', me.id).eq('following_id', uid)
+  ]);
+  if (run !== profRun) return;
+  const bad = [p, vids, fers, fing, mine].find(x => x.error);
+  if (bad) { $('pGrid').innerHTML = '<div class="pmsg"></div>'; $('pGrid').firstChild.textContent = 'गलती: ' + (bad.error.message || 'नेट जाँचिए'); return; }
+  const prof = (p.data || [])[0] || {};
+  const name = prof.name || 'बिना नाम';
+  curName = name;
+  $('pTitle').textContent = name;
+  $('pName').textContent = name;
+  $('pBio').textContent = prof.bio || '';
+  $('pAv').textContent = letter(prof.name);
+  $('pVids').textContent = vids.data.length;
+  let followers = fers.count || 0;
+  let following = (mine.data || []).length > 0;
+  $('pFers').textContent = followers;
+  $('pFing').textContent = fing.count || 0;
+  const button = (cls, text, fn) => { const b = document.createElement('button'); b.className = cls; b.textContent = text; b.onclick = () => fn(b); $('pBtns').appendChild(b); return b; };
+  if (uid === me.id) {
+    button('plain', 'प्रोफ़ाइल बदलें', () => tab('mine'));
+  } else {
+    const fb = button('', '', async b => {
+      b.disabled = true;
+      const q = following
+        ? await db.from('follows').delete().eq('follower_id', me.id).eq('following_id', uid)
+        : await db.from('follows').insert({ follower_id: me.id, following_id: uid });
+      b.disabled = false;
+      if (q.error && q.error.code !== '23505') { alert('गलती: ' + q.error.message); return; }
+      following = !following;
+      followers = Math.max(0, followers + (following ? 1 : -1));
+      if (run !== profRun) return;
+      $('pFers').textContent = followers;
+      paint();
+    });
+    const paint = () => { fb.className = following ? 'plain' : ''; fb.textContent = following ? 'फ़ॉलो कर रहे हैं' : 'फ़ॉलो करें'; };
+    paint();
+  }
+  button('plain', 'शेयर', () => shareApp(name));
+  if (isAdmin && uid !== me.id && prof.name) {
+    button('no', 'नाम हटाओ', async () => {
+      if (!confirm('इस यूज़र का नाम हटा दें?')) return;
+      const r = await db.from('profiles').delete().eq('id', uid);
+      if (r.error) alert('गलती: ' + r.error.message); else openProfile(uid);
+    });
+  }
+  if (!vids.data.length) { $('pGrid').innerHTML = '<div class="pmsg">अभी कोई वीडियो नहीं है।</div>'; return; }
+  const urls = await Promise.all(vids.data.map(v => signed(v.path)));
+  if (run !== profRun) return;
+  $('pGrid').innerHTML = '';
+  vids.data.forEach((v, i) => {
+    const d = document.createElement('div'); d.className = 'tile';
+    const vi = document.createElement('video');
+    vi.muted = true; vi.preload = 'metadata'; vi.setAttribute('playsinline','');
+    if (urls[i]) vi.src = urls[i] + '#t=0.5';
+    const t = document.createElement('span'); t.textContent = v.title;
+    d.appendChild(vi); d.appendChild(t);
+    d.onclick = () => { closeProfile(); curUser = uid; startId = v.id; drawChips(); loadFeed(); };
+    $('pGrid').appendChild(d);
+  });
+}
+
 async function getNames(ids) {
   const names = {};
   const r = await db.from('profiles').select('id,name').in('id', [...new Set(ids)]);
@@ -332,16 +440,17 @@ async function getNames(ids) {
 
 async function loadName() {
   $('nameMsg').textContent = '';
-  const r = await db.from('profiles').select('name').eq('id', me.id);
+  const r = await db.from('profiles').select('name,bio').eq('id', me.id);
   if (r.error) { $('nameMsg').textContent = 'गलती: ' + r.error.message; return; }
   $('myName').value = r.data.length ? r.data[0].name : '';
+  $('myBio').value = r.data.length ? r.data[0].bio || '' : '';
 }
 $('saveName').onclick = async () => {
   const name = val('myName');
   if (name.length < 2 || name.length > 30) { $('nameMsg').textContent = 'नाम 2 से 30 अक्षर का रखिए।'; return; }
   $('nameMsg').textContent = 'सेव हो रहा है...';
-  const r = await db.from('profiles').upsert({ id: me.id, name: name });
-  $('nameMsg').textContent = r.error ? 'गलती: ' + r.error.message : 'हो गया। आपका नाम सेव हो गया।';
+  const r = await db.from('profiles').upsert({ id: me.id, name: name, bio: val('myBio') });
+  $('nameMsg').textContent = r.error ? 'गलती: ' + r.error.message : 'हो गया। आपकी प्रोफ़ाइल सेव हो गई।';
 };
 
 let comId = null, comBtn = null, replyTo = null, comRun = 0;
@@ -512,7 +621,7 @@ async function loadFeed() {
   $('feed').innerHTML = '';
   io = new IntersectionObserver(es => es.forEach(e => {
     const v = e.target.querySelector('video');
-    if (e.isIntersecting) {
+    if (e.isIntersecting && !profId) {
       v.muted = !soundOn;
       v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
     } else {
@@ -531,7 +640,7 @@ async function loadFeed() {
     by.className = 'by';
     const uname = names[v.user_id] || 'बिना नाम';
     by.textContent = '👤 ' + uname;
-    by.onclick = e => { e.stopPropagation(); curUser = v.user_id; curName = uname; drawChips(); loadFeed(); };
+    by.onclick = e => { e.stopPropagation(); openProfile(v.user_id); };
     const tt = document.createElement('div');
     tt.textContent = v.title;
     c.appendChild(by); c.appendChild(tt);
@@ -592,8 +701,10 @@ async function loadFeed() {
       side.insertBefore(ad, lb);
     }
     $('feed').appendChild(d);
+    if (v.id === startId) $('feed').scrollTop = d.offsetTop - $('feed').offsetTop;
     io.observe(d);
   });
+  startId = null;
 }
 
 async function loadSpace() {
