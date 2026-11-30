@@ -54,18 +54,42 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 #fill{height:100%;width:0;background:#0F3D2E}
 .com{position:absolute;right:12px;bottom:128px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:15px;font-weight:700}
 #comBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:30;align-items:flex-end;justify-content:center}
-#comIn{background:#fff;border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:420px;max-height:80%;box-sizing:border-box;display:flex;flex-direction:column}
-#comList{overflow-y:auto;flex:1;min-height:60px;margin:12px 0}
-.cm{border-bottom:1px solid #D8D2BC;padding:8px 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
-.cm b{display:block;font-size:13px;color:#4A5F55}
-.cm button{width:auto;margin:4px 0 0;padding:6px 12px;font-size:12px;border-radius:12px}
-#comMsg{font-size:14px;line-height:1.5}
 .side{position:absolute;right:8px;bottom:20px;z-index:7;display:flex;flex-direction:column;align-items:center;gap:18px}
 .side button{position:static;width:56px;margin:0;padding:0;background:none;border-radius:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;text-shadow:0 1px 4px #000}
 .side svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 .side .lik.on{color:#fff}
 .side .lik.on svg{fill:#FF3B5C;stroke:#FF3B5C}
 .side .adm{width:48px;height:48px;border-radius:24px;background:#8A2D1F;justify-content:center;text-shadow:none}
+#comIn{background:#fff;color:#111;border-radius:18px 18px 0 0;width:100%;max-width:420px;height:75%;display:flex;flex-direction:column}
+#comHead{position:relative;text-align:center;font-size:16px;font-weight:700;padding:22px 0 12px;border-bottom:1px solid #eee}
+#comHead:before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#ccc}
+#comIn button{width:auto;margin:0;padding:0;background:none;border-radius:0;color:#111}
+#comIn #comClose{position:absolute;right:6px;top:12px;padding:8px 12px;font-size:18px}
+#comList{flex:1;overflow-y:auto;padding:6px 14px;font-size:14px;line-height:1.4}
+.empty{text-align:center;color:#777;padding:48px 10px}
+.cm{display:flex;gap:10px;padding:10px 0;align-items:flex-start;overflow-wrap:anywhere}
+.cm.re{margin-left:46px}
+.av{flex:none;width:36px;height:36px;border-radius:18px;background:#0F3D2E;color:#F4F1E6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.cm.re .av{width:28px;height:28px;border-radius:14px;font-size:12px}
+.cbody{flex:1;min-width:0}
+.cname{font-size:13px;font-weight:700}
+.cname span{font-weight:400;color:#777;margin-left:6px}
+.acts{display:flex;gap:18px;margin-top:5px}
+#comIn .acts button,#comIn .more{font-size:12px;font-weight:700;color:#777}
+#comIn .heart{flex:none;width:34px;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#777;font-weight:400}
+.heart svg{width:17px;height:17px;fill:none;stroke:#777;stroke-width:2}
+.heart.on svg{fill:#FF3B5C;stroke:#FF3B5C}
+#comIn .more{display:block;margin:0 0 4px 46px;padding:4px 0}
+#replyBar{display:none;align-items:center;justify-content:space-between;background:#f2f2f2;padding:8px 14px;font-size:13px;color:#555}
+#comIn #replyStop{font-size:16px;padding:0 6px}
+#emo{display:flex;justify-content:space-between;padding:8px 18px 2px;border-top:1px solid #eee}
+#comIn #emo button{font-size:22px}
+#comRow{display:flex;align-items:center;gap:10px;padding:8px 14px 14px}
+#comWrap{flex:1;display:flex;align-items:center;border:1px solid #ccc;border-radius:24px;padding:0 14px}
+#comIn #comText{border:0;margin:0;padding:11px 0;flex:1;min-width:0;outline:0;font-size:15px}
+#comIn #comSend{color:#0F7A55;font-weight:700;font-size:14px;padding-left:10px}
+#comIn #comSend:disabled{opacity:.4}
+#comMsg{font-size:13px;text-align:center;color:#8A2D1F}
 .msg{height:100%;display:flex;align-items:center;justify-content:center;color:#F4F1E6;padding:24px;text-align:center;line-height:1.7;box-sizing:border-box}
 #repBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);z-index:30;align-items:center;justify-content:center}
 #repIn{background:#fff;border-radius:16px;padding:20px;width:86%;max-width:360px}
@@ -151,12 +175,12 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 </div></div>
 
 <div id="comBox"><div id="comIn">
-<div class="top" style="font-size:18px">कमेंट</div>
+<div id="comHead">कमेंट<button id="comClose" aria-label="बंद कीजिए">✕</button></div>
 <div id="comList"></div>
-<input id="comText" type="text" maxlength="300" placeholder="कमेंट लिखिए">
-<button id="comSend" class="ok">भेजिए</button>
-<button id="comClose" class="no">बंद कीजिए</button>
 <div id="comMsg"></div>
+<div id="replyBar"><span id="replyTxt"></span><button id="replyStop" aria-label="रद्द">✕</button></div>
+<div id="emo"></div>
+<div id="comRow"><div class="av" id="myAv"></div><div id="comWrap"><input id="comText" type="text" maxlength="300" placeholder="कमेंट लिखिए"><button id="comSend">भेजें</button></div></div>
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -320,41 +344,111 @@ $('saveName').onclick = async () => {
   $('nameMsg').textContent = r.error ? 'गलती: ' + r.error.message : 'हो गया। आपका नाम सेव हो गया।';
 };
 
-let comId = null, comBtn = null;
+let comId = null, comBtn = null, replyTo = null, comRun = 0;
+const openThreads = new Set();
+const letter = n => Array.from(n || '?')[0].toUpperCase();
+function ago(t) {
+  const m = Math.floor((Date.now() - new Date(t)) / 60000);
+  if (!(m >= 1)) return 'अभी';
+  if (m < 60) return m + ' मिनट';
+  if (m < 1440) return Math.floor(m / 60) + ' घंटे';
+  if (m < 10080) return Math.floor(m / 1440) + ' दिन';
+  return Math.floor(m / 10080) + ' हफ़्ते';
+}
+['❤️','🤲','🌹','✨','🕌','👍','🌙'].forEach(x => {
+  const b = document.createElement('button'); b.textContent = x;
+  b.onclick = () => { if ($('comText').value.length + x.length <= 300) $('comText').value += x; };
+  $('emo').appendChild(b);
+});
+$('comBox').onclick = e => { if (e.target === $('comBox')) $('comClose').onclick(); };
+function setReply(id, name) {
+  replyTo = id;
+  $('replyBar').style.display = id ? 'flex' : 'none';
+  $('replyTxt').textContent = id ? name + ' को जवाब' : '';
+  $('comText').placeholder = id ? 'जवाब लिखिए' : 'कमेंट लिखिए';
+}
+$('replyStop').onclick = () => setReply(null);
 function openCom(id, btn) {
-  comId = id; comBtn = btn;
+  comId = id; comBtn = btn; setReply(null);
   $('comText').value = ''; $('comMsg').textContent = '';
   $('comBox').style.display = 'flex';
+  $('comList').innerHTML = '';
+  openThreads.clear();
+  $('myAv').textContent = '';
+  getNames([me.id]).then(n => $('myAv').textContent = letter(n[me.id] || me.email));
   loadComments();
 }
 $('comClose').onclick = () => { $('comBox').style.display = 'none'; comId = null; };
 async function loadComments() {
-  const id = comId;
-  $('comList').textContent = 'लोड हो रहा है...';
+  const id = comId, run = ++comRun;
+  if (!$('comList').querySelector('.cm')) $('comList').textContent = 'लोड हो रहा है...';
   const r = await db.from('comments').select('*').eq('video_id', id).order('created_at',{ascending:true});
-  if (id !== comId) return;
+  if (id !== comId || run !== comRun) return;
   if (r.error) { $('comList').textContent = 'गलती: ' + r.error.message; return; }
   act(comBtn, 'com', r.data.length);
-  if (!r.data.length) { $('comList').textContent = 'अभी कोई कमेंट नहीं है।'; return; }
+  if (!r.data.length) { $('comList').innerHTML = '<div class="empty"><b>अभी कोई कमेंट नहीं है</b><br>पहला कमेंट आप कीजिए।</div>'; return; }
   const names = await getNames(r.data.map(c => c.user_id));
-  if (id !== comId) return;
+  const lk = await db.from('comment_likes').select('comment_id,user_id').in('comment_id', r.data.map(c => c.id));
+  if (id !== comId || run !== comRun) return;
+  const top = $('comList').scrollTop;
   $('comList').innerHTML = '';
-  r.data.forEach(c => {
-    const d = document.createElement('div'); d.className = 'cm';
-    const n = document.createElement('b'); n.textContent = names[c.user_id] || 'बिना नाम';
+  if (lk.error) $('comMsg').textContent = 'गलती: ' + lk.error.message;
+  const likes = lk.data || [];
+  const byId = new Map(r.data.map(c => [c.id, c]));
+  const rootOf = c => { const seen = new Set(); while (c.parent_id && byId.has(c.parent_id) && !seen.has(c.id)) { seen.add(c.id); c = byId.get(c.parent_id); } return c; };
+  const draw = (c, isReply) => {
+    const name = names[c.user_id] || 'बिना नाम';
+    const d = document.createElement('div'); d.className = 'cm' + (isReply ? ' re' : '');
+    const av = document.createElement('div'); av.className = 'av'; av.textContent = letter(names[c.user_id]);
+    const body = document.createElement('div'); body.className = 'cbody';
+    const n = document.createElement('div'); n.className = 'cname'; n.textContent = name;
+    const when = document.createElement('span'); when.textContent = ago(c.created_at); n.appendChild(when);
     const t = document.createElement('div'); t.textContent = c.body;
-    d.appendChild(n); d.appendChild(t);
+    const acts = document.createElement('div'); acts.className = 'acts';
+    let count = likes.filter(l => l.comment_id === c.id).length;
+    let liked = likes.some(l => l.comment_id === c.id && l.user_id === me.id);
+    const lb = document.createElement('button');
+    const paint = () => { lb.className = 'heart' + (liked ? ' on' : ''); lb.setAttribute('aria-label', 'लाइक'); act(lb, 'like', count || ''); };
+    paint();
+    lb.onclick = async () => {
+      lb.disabled = true;
+      const q = liked
+        ? await db.from('comment_likes').delete().eq('comment_id', c.id).eq('user_id', me.id)
+        : await db.from('comment_likes').insert({ comment_id: c.id, user_id: me.id });
+      lb.disabled = false;
+      if (q.error) { alert('गलती: ' + q.error.message); return; }
+      liked = !liked; count = Math.max(0, count + (liked ? 1 : -1)); paint();
+    };
+    const rb = document.createElement('button'); rb.textContent = 'जवाब';
+    rb.onclick = () => { setReply(rootOf(c).id, name); $('comText').focus(); };
+    acts.appendChild(rb);
     if (isAdmin || c.user_id === me.id) {
-      const x = document.createElement('button'); x.className = 'no'; x.textContent = 'हटाओ';
+      const x = document.createElement('button'); x.className = 'del'; x.textContent = 'हटाओ';
       x.onclick = async () => {
         if (!confirm('यह कमेंट हटा दें?')) return;
         const q = await db.from('comments').delete().eq('id', c.id);
-        if (q.error) alert('गलती: ' + q.error.message); else loadComments();
+        if (q.error) { alert('गलती: ' + q.error.message); return; }
+        if (replyTo === c.id) setReply(null);
+        loadComments();
       };
-      d.appendChild(x);
+      acts.appendChild(x);
     }
+    body.appendChild(n); body.appendChild(t); body.appendChild(acts);
+    d.appendChild(av); d.appendChild(body); d.appendChild(lb);
     $('comList').appendChild(d);
+  };
+  r.data.filter(c => rootOf(c) === c).forEach(c => {
+    draw(c, false);
+    const kids = r.data.filter(x => x !== c && rootOf(x) === c);
+    if (!kids.length) return;
+    const open = openThreads.has(c.id);
+    if (open) kids.forEach(x => draw(x, true));
+    const m = document.createElement('button'); m.className = 'more';
+    m.textContent = open ? '── जवाब छिपाएँ' : '── ' + kids.length + ' जवाब देखें';
+    m.onclick = () => { if (open) openThreads.delete(c.id); else openThreads.add(c.id); loadComments(); };
+    $('comList').appendChild(m);
   });
+  $('comList').scrollTop = top;
 }
 $('comSend').onclick = async () => {
   const body = val('comText');
@@ -362,10 +456,12 @@ $('comSend').onclick = async () => {
   if (!body) { $('comMsg').textContent = 'पहले कुछ लिखिए।'; return; }
   $('comSend').disabled = true;
   $('comMsg').textContent = 'भेज रहे हैं...';
-  const r = await db.from('comments').insert({ video_id: comId, body: body });
+  const row = { video_id: comId, body: body };
+  if (replyTo) { row.parent_id = replyTo; openThreads.add(replyTo); }
+  const r = await db.from('comments').insert(row);
   $('comSend').disabled = false;
   if (r.error) { $('comMsg').textContent = 'गलती: ' + r.error.message; return; }
-  $('comText').value = ''; $('comMsg').textContent = '';
+  $('comText').value = ''; $('comMsg').textContent = ''; setReply(null);
   loadComments();
 };
 
@@ -617,4 +713,4 @@ $('send').onclick = async () => {
 };
 </script>
 </body>
-  </html>
+</html>
