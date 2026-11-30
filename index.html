@@ -800,9 +800,6 @@ async function loadFeed() {
       brow.appendChild(fb);
     }
     c.appendChild(brow); c.appendChild(tt);
-    const s = document.createElement('small');
-    s.textContent = tc(v.category);
-    c.appendChild(s);
     const rp = document.createElement('button');
     rp.className = 'rep';
     act(rp, 'report', tr('report'));
