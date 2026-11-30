@@ -509,10 +509,13 @@ async function loadName() {
 $('saveName').onclick = async () => {
   const name = val('myName');
   if (name.length < 2 || name.length > 30) { $('nameMsg').textContent = tr('nameLen'); return; }
-  $('nameMsg').textContent = tr('saving');
+  const wasProf = hasProf;
+  $('saveName').disabled = true;
+  hasProf = true; if (!myAvUrl) setAv($('mePic'), null, name);
+  $('nameMsg').textContent = tr('profSaved');
   const r = await db.from('profiles').upsert({ id: me.id, name: name, bio: val('myBio') });
-  if (!r.error) { hasProf = true; if (!myAvUrl) setAv($('mePic'), null, name); }
-  $('nameMsg').textContent = r.error ? tr('err') + r.error.message : tr('profSaved');
+  $('saveName').disabled = false;
+  if (r.error) { hasProf = wasProf; $('nameMsg').textContent = tr('err') + r.error.message; }
 };
 
 function squarePic(f) {
@@ -541,18 +544,22 @@ $('avFile').onchange = async () => {
   $('avFile').value = '';
   if (!f) return;
   if (!f.type || f.type.indexOf('image/') !== 0) { $('avMsg').textContent = tr('onlyPhoto'); return; }
-  $('avMsg').textContent = tr('photoSending');
+  $('avMsg').textContent = tr('saving');
   let blob;
   try { blob = await squarePic(f); }
   catch (e) { $('avMsg').textContent = tr('photoBad'); return; }
+  const back = () => setAv($('mePic'), myAvUrl, val('myName') || me.email);
+  $('mePic').textContent = '';
+  $('mePic').style.backgroundImage = 'url("' + URL.createObjectURL(blob) + '")';
+  $('avPick').disabled = true;
   const path = me.id + '/avatar.jpg';
   const up = await db.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
-  if (up.error) { $('avMsg').textContent = tr('err') + up.error.message; return; }
+  if (up.error) { $('avPick').disabled = false; back(); $('avMsg').textContent = tr('err') + up.error.message; return; }
   const url = db.storage.from('avatars').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
   const r = await db.from('profiles').update({ avatar_url: url }).eq('id', me.id);
-  if (r.error) { $('avMsg').textContent = tr('err') + r.error.message; return; }
+  $('avPick').disabled = false;
+  if (r.error) { back(); $('avMsg').textContent = tr('err') + r.error.message; return; }
   myAvUrl = url; avs[me.id] = url;
-  setAv($('mePic'), url, val('myName') || me.email);
   $('avMsg').textContent = tr('photoDone');
 };
 $('avDel').onclick = async () => {
