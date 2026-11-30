@@ -46,7 +46,10 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 .lik.on{color:#FF6B81}
 .shr{position:absolute;right:12px;bottom:76px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:700}
 .adm{position:absolute;right:12px;bottom:128px;z-index:7;width:auto;margin:0;padding:10px 14px;border-radius:18px;background:#8A2D1F;color:#fff;font-size:13px;font-weight:700}
-.by{display:inline-flex;align-items:center;gap:8px;pointer-events:auto;margin-bottom:8px;padding:4px 14px 4px 4px;border-radius:24px;background:rgba(0,0,0,.55);font-size:14px;text-shadow:none}
+.by{display:inline-flex;align-items:center;gap:8px;pointer-events:auto;margin-bottom:0;padding:4px 14px 4px 4px;border-radius:24px;background:rgba(0,0,0,.55);font-size:14px;text-shadow:none}
+.byrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.fbtn{pointer-events:auto;width:auto;margin:0;padding:7px 14px;border-radius:10px;border:1.5px solid #fff;background:none;color:#fff;font-size:13px;font-weight:700;text-shadow:none}
+.fbtn.on{border-color:rgba(255,255,255,.5);color:rgba(255,255,255,.8)}
 .by .av{width:34px;height:34px;border-radius:17px;font-size:15px;border:1.5px solid #fff;box-sizing:border-box}
 #send2,#saveName{background:#0F3D2E;color:#F4F1E6}
 #nameMsg{font-size:14px;line-height:1.5;margin-bottom:8px}
@@ -733,6 +736,9 @@ async function loadFeed() {
   const my = await db.from('likes').select('video_id').in('video_id', ids);
   const names = await getNames(r.data.map(v => v.user_id));
   const cm = await db.from('comments').select('video_id').in('video_id', ids);
+  const fl = await db.from('follows').select('following_id').eq('follower_id', me.id).in('following_id', [...new Set(r.data.map(v => v.user_id))]);
+  const fset = new Set((fl.data || []).map(x => x.following_id));
+  const paintF = b => { const on = fset.has(b.dataset.u); b.className = 'fbtn' + (on ? ' on' : ''); b.textContent = on ? tr('following') : tr('follow'); };
   const comCounts = {};
   (cm.data || []).forEach(x => comCounts[x.video_id] = (comCounts[x.video_id] || 0) + 1);
   if (run !== loadRun) return;
@@ -769,7 +775,29 @@ async function loadFeed() {
     by.onclick = e => { e.stopPropagation(); openProfile(v.user_id); };
     const tt = document.createElement('div');
     tt.textContent = v.title;
-    c.appendChild(by); c.appendChild(tt);
+    const brow = document.createElement('div');
+    brow.className = 'byrow';
+    brow.appendChild(by);
+    if (v.user_id !== me.id) {
+      const fb = document.createElement('button');
+      fb.dataset.u = v.user_id;
+      paintF(fb);
+      fb.onclick = async e => {
+        e.stopPropagation();
+        const u = v.user_id;
+        const on = fset.has(u);
+        fb.disabled = true;
+        const q = on
+          ? await db.from('follows').delete().eq('follower_id', me.id).eq('following_id', u)
+          : await db.from('follows').insert({ follower_id: me.id, following_id: u });
+        fb.disabled = false;
+        if (q.error && q.error.code !== '23505') { alert(tr('err') + q.error.message); return; }
+        if (on) fset.delete(u); else fset.add(u);
+        document.querySelectorAll('.fbtn').forEach(b => { if (b.dataset.u === u) paintF(b); });
+      };
+      brow.appendChild(fb);
+    }
+    c.appendChild(brow); c.appendChild(tt);
     const s = document.createElement('small');
     s.textContent = tc(v.category);
     c.appendChild(s);
