@@ -164,6 +164,8 @@ textarea{width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border
 #upHead button{width:auto;margin:0;padding:6px 12px;background:none;color:#0B2E22;font-size:22px}
 #upHead b{font-size:18px}
 #upPrev{display:block;width:46%;max-height:38vh;margin:0 auto 14px;border-radius:14px;background:#000;object-fit:contain}
+.tile .pend{position:absolute;top:6px;left:6px;background:#D9B45A;color:#0B2E22;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
+.tile.wait video{opacity:.55}
 </style>
 </head>
 <body>
@@ -427,7 +429,7 @@ function showOnly(n) {
 }
 function tab(n) {
   closeProfile();
-  fromSearch = false;
+  fromSearch = false; ownTab = false;
   showOnly(n);
   document.querySelectorAll('video').forEach(v => v.pause());
   if (n === 'home') { curUser = null; drawChips(); loadFeed(); }
@@ -438,7 +440,7 @@ function tab(n) {
 }
 $('tHome').onclick = () => tab('home');
 $('tUp').onclick = () => tab('upload');
-$('tMine').onclick = () => tab('mine');
+$('tMine').onclick = () => { tab('mine'); ownTab = true; openProfile(me.id); };
 $('tAdmin').onclick = () => tab('admin');
 $('tSet').onclick = () => tab('settings');
 $('tSearch').onclick = () => tab('search');
@@ -507,10 +509,10 @@ async function shareApp(title, vid) {
   catch (e) { prompt(tr('copyLink'), url); }
 }
 
-let profId = null, profRun = 0, startId = null;
+let profId = null, profRun = 0, startId = null, ownTab = false;
 function closeProfile() { profId = null; profRun++; $('profView').style.display = 'none'; }
-$('pBack').onclick = () => { closeProfile(); if (fromSearch) return; curUser = null; drawChips(); loadFeed(); };
-$('myProf').onclick = () => { tab('home'); openProfile(me.id); };
+$('pBack').onclick = () => { closeProfile(); if (ownTab) { ownTab = false; tab('home'); return; } if (fromSearch) return; curUser = null; drawChips(); loadFeed(); };
+$('myProf').onclick = () => { ownTab = true; openProfile(me.id); };
 
 async function openProfile(uid) {
   profId = uid;
@@ -527,7 +529,7 @@ async function openProfile(uid) {
   const count = col => db.from('follows').select(col, { count: 'exact', head: true }).eq(col, uid);
   const [p, vids, fers, fing, mine] = await Promise.all([
     db.from('profiles').select('name,bio,avatar_url').eq('id', uid),
-    db.from('videos').select('*').eq('status','approved').eq('user_id', uid).order('created_at',{ascending:false}),
+    (uid === me.id ? db.from('videos').select('*').eq('user_id', uid) : db.from('videos').select('*').eq('status','approved').eq('user_id', uid)).order('created_at',{ascending:false}),
     count('following_id'),
     count('follower_id'),
     db.from('follows').select('following_id').eq('follower_id', me.id).eq('following_id', uid)
@@ -593,18 +595,20 @@ async function openProfile(uid) {
     });
   }
   if (blockedSet.has(uid)) { $('pGrid').innerHTML = '<div class="pmsg">' + tr('blockedMsg') + '</div>'; return; }
-  if (!vids.data.length) { $('pGrid').innerHTML = '<div class="pmsg">' + tr('noVidProf') + '</div>'; return; }
+  if (!vids.data.length) { $('pGrid').innerHTML = '<div class="pmsg">' + tr(uid === me.id ? 'noMyVid' : 'noVidProf') + '</div>'; return; }
   const urls = await Promise.all(vids.data.map(v => signed(v.path)));
   if (run !== profRun) return;
   $('pGrid').innerHTML = '';
   vids.data.forEach((v, i) => {
-    const d = document.createElement('div'); d.className = 'tile';
+    const wait = v.status !== 'approved';
+    const d = document.createElement('div'); d.className = 'tile' + (wait ? ' wait' : '');
     const vi = document.createElement('video');
     vi.muted = true; vi.preload = 'metadata'; vi.setAttribute('playsinline','');
     if (urls[i]) vi.src = urls[i] + '#t=0.5';
     const t = document.createElement('span'); t.textContent = v.title;
     d.appendChild(vi); d.appendChild(t);
-    d.onclick = () => { closeProfile(); if (fromSearch) { fromSearch = false; showOnly('home'); } curUser = uid; startId = v.id; drawChips(); loadFeed(); };
+    if (wait) { const b = document.createElement('div'); b.className = 'pend'; b.textContent = tr('inReview'); d.appendChild(b); }
+    else d.onclick = () => { closeProfile(); ownTab = false; fromSearch = false; showOnly('home'); curUser = uid; startId = v.id; drawChips(); loadFeed(); };
     $('pGrid').appendChild(d);
   });
 }
