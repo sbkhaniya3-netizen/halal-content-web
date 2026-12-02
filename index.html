@@ -120,6 +120,7 @@ label{display:block;font-size:14px;font-weight:700;margin:10px 0 6px}
 #pBtns button.no{background:#F3E1DC;color:#8A2D1F}
 #pGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;border-top:1px solid #eee;padding-top:2px}
 .tile{position:relative;aspect-ratio:3/4;background:#222;overflow:hidden}
+.tile .play{position:absolute;top:50%;left:50%;margin:-18px 0 0 -12px;color:rgba(255,255,255,.7);font-size:28px;line-height:36px}
 .tile video{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .tile span{position:absolute;left:6px;right:6px;bottom:4px;color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pmsg{grid-column:1/-1;text-align:center;color:#777;padding:40px 14px}
@@ -139,34 +140,6 @@ textarea{width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border
 .sgroup{font-size:13px;font-weight:700;color:#4A5F55;margin:22px 0 8px}
 .srow{display:flex;justify-content:space-between;align-items:center;text-align:start;background:#fff;border:1px solid #D8D2BC;color:#0B2E22;font-weight:600}
 .srow.on{border-color:#0F3D2E;background:#E3EFE6}
-#edOpen,#edMake,#edSave{background:#D9B45A;color:#0B2E22}
-#edBox,#edDone{background:#fff;border:1px solid #D8D2BC;border-radius:14px;padding:12px;margin-bottom:12px}
-#edCan,#edOut{display:block;max-width:100%;max-height:50vh;margin:0 auto 8px;background:#000;border-radius:10px}
-#edBox input[type=range]{padding:0}
-#edMsg{font-size:14px;line-height:1.5;margin-bottom:8px}
-.adreel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:90px 20px 24px;box-sizing:border-box;color:#fff;text-align:center;overflow:hidden}
-.adtag{background:#D9B45A;color:#0B2E22;font-weight:700;font-size:13px;padding:5px 14px;border-radius:14px}
-.adreel img{max-width:100%;max-height:52%;min-height:0;border-radius:14px}
-.adreel b{font-size:22px;overflow-wrap:anywhere}
-.adreel p{margin:0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
-.adreel a{background:#25D366;color:#06240f;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:24px}
-#adAdd{background:#0F3D2E;color:#F4F1E6}
-#adList .vid img{max-width:100%;max-height:160px;border-radius:10px}
-.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.nav svg{width:24px;height:24px;fill:none;stroke:#E8F1EA;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav .plus{width:46px;height:34px;border-radius:11px;background:#D9B45A;display:flex;align-items:center;justify-content:center}
-.nav .plus svg{stroke:#0B2E22;stroke-width:2.6}
-.nav button span{font-size:11px}
-#upBig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;height:46vh;margin:18px 0;border:2px dashed #1D5A44;border-radius:20px;background:#fff;color:#0F3D2E;font-size:18px}
-#upBig .plus{width:78px;height:78px;border-radius:39px;background:#D9B45A;display:flex;align-items:center;justify-content:center}
-#upBig svg{width:40px;height:40px;fill:none;stroke:#0B2E22;stroke-width:2.8;stroke-linecap:round}
-#upHead{display:flex;align-items:center;gap:10px;margin:14px 0}
-#upHead button{width:auto;margin:0;padding:6px 12px;background:none;color:#0B2E22;font-size:22px}
-#upHead b{font-size:18px}
-#upPrev{display:block;width:46%;max-height:38vh;margin:0 auto 14px;border-radius:14px;background:#000;object-fit:contain}
-.tile .pend{position:absolute;top:6px;left:6px;background:#D9B45A;color:#0B2E22;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
-.tile.wait video{opacity:.55}
-.tile .vw{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -204,35 +177,9 @@ textarea{width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border
 <div id="searchList"></div>
 </div>
 <div id="uploadView" style="display:none">
-<div id="upPickStep">
-<div class="top" style="margin:20px 0 0" data-i="upTitle">वीडियो अपलोड करें</div>
-<button id="upBig"><div class="plus"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></div><span data-i="upPick">वीडियो चुनिए (30 MB तक)</span></button>
-</div>
-<input id="file" type="file" accept="video/*" style="display:none">
-<div id="upmsg"></div>
-<div id="upForm" style="display:none">
-<div id="upHead"><button id="upBack" aria-label="वापस">←</button><b data-i="upNew">नई रील</b></div>
-<video id="upPrev" controls playsinline muted></video>
-<button id="edOpen" data-i="edOpen" style="display:none">✂️ वीडियो एडिट कीजिए</button>
-<div id="edBox" style="display:none">
-<canvas id="edCan"></canvas>
-<label><span data-i="edStart">शुरू</span>: <span id="edS">0:00</span></label>
-<input id="edFrom" type="range" min="0" max="0" step="0.1" value="0">
-<label><span data-i="edEnd">आख़िर</span>: <span id="edE">0:00</span></label>
-<input id="edTo" type="range" min="0" max="0" step="0.1" value="0">
-<label data-i="edText">वीडियो पर लिखाई (ज़रूरी नहीं)</label>
-<input id="edTxt" type="text" maxlength="80">
-<label data-i="edPos">लिखाई की जगह</label>
-<select id="edAt"><option value="top" data-i="edTop">ऊपर</option><option value="mid" data-i="edMid">बीच में</option><option value="bot" data-i="edBot" selected>नीचे</option></select>
-<button id="edMake" data-i="edMake">वीडियो तैयार कीजिए</button>
-<button id="edCancel" data-i="edCancel">रद्द कीजिए</button>
-</div>
-<div id="edMsg"></div>
-<div id="edDone" style="display:none">
-<video id="edOut" controls playsinline></video>
-<button id="edSave" data-i="edSave">फ़ोन में सेव कीजिए</button>
-<button id="edDrop" data-i="edDrop">एडिट हटाइए, असली वीडियो रखिए</button>
-</div>
+<div class="top" style="margin:20px 0 10px" data-i="upTitle">वीडियो अपलोड करें</div>
+<label data-i="upPick">वीडियो चुनिए (30 MB तक)</label>
+<input id="file" type="file" accept="video/*">
 <label data-i="category">श्रेणी</label>
 <select id="cat"><option value="बयानात" data-i="बयानात">बयानात</option><option value="तिलावत" data-i="तिलावत">तिलावत</option><option value="नात" data-i="नात">नात</option><option value="तर्जुमा" data-i="तर्जुमा">तर्जुमा</option></select>
 <label data-i="titleL">शीर्षक</label>
@@ -240,8 +187,8 @@ textarea{width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border
 <label data-i="descL">विवरण (300 अक्षर तक, ज़रूरी नहीं)</label>
 <textarea id="desc" maxlength="300" rows="3" data-ph="desc_ph" placeholder="इस वीडियो के बारे में लिखिए"></textarea>
 <button id="send" data-i="sendReview">जाँच के लिए भेजिए</button>
+<div id="upmsg"></div>
 <div style="font-size:13px;color:#4A5F55;line-height:1.6" data-i="upNote">आपका वीडियो जाँच के बाद ही सबको दिखेगा। सिर्फ़ बयानात, तिलावत, नात और तर्जुमा के वीडियो भेजिए। सिर्फ़ अपना बनाया हुआ, या जिसकी इजाज़त हो, वही वीडियो डालिए।</div>
-</div>
 </div>
 <div id="mineView" style="display:none">
 <div class="top" style="margin:20px 0 10px" data-i="myProfTitle">मेरी प्रोफ़ाइल</div>
@@ -264,18 +211,6 @@ textarea{width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border
 <div id="pending"></div>
 <div class="top" style="margin:24px 0 10px" data-i="repsTitle">शिकायतें</div>
 <div id="reports"></div>
-<div class="top" style="margin:24px 0 10px" data-i="adHead">विज्ञापन</div>
-<label data-i="adName">दुकान या मदरसे का नाम</label>
-<input id="adTitle" type="text" maxlength="60">
-<label data-i="adText">दो लाइन की जानकारी (ज़रूरी नहीं)</label>
-<textarea id="adBody" maxlength="150" rows="2"></textarea>
-<label data-i="adPhone">WhatsApp नंबर (ज़रूरी नहीं)</label>
-<input id="adPhone" type="tel" maxlength="18">
-<label data-i="adPhoto">फ़ोटो (ज़रूरी नहीं)</label>
-<input id="adFile" type="file" accept="image/*">
-<button id="adAdd" data-i="adAdd">विज्ञापन जोड़िए</button>
-<div id="adMsg" style="margin-bottom:10px"></div>
-<div id="adList"></div>
 </div>
 <div id="rulesView" style="display:none">
 <div class="top" style="margin-top:20px" data-i="rulesTitle">हलाल कंटेंट के नियम</div>
@@ -301,12 +236,12 @@ textarea{width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border
 <button id="setOut" class="no" data-i="sLogout">लॉगआउट</button>
 </div>
 <div class="nav">
-<button id="tHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i="navHome">होम</span></button>
-<button id="tSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span data-i="navSearch">खोजें</span></button>
-<button id="tUp" aria-label="अपलोड"><div class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></button>
-<button id="tMine"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-i="navMine">मेरे</span></button>
-<button id="tAdmin" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span data-i="navAdmin">मंज़ूरी</span></button>
-<button id="tSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span data-i="navSet">सेटिंग</span></button>
+<button id="tHome" data-i="navHome">होम</button>
+<button id="tSearch" data-i="navSearch">खोजें</button>
+<button id="tUp" data-i="navUp">अपलोड</button>
+<button id="tMine" data-i="navMine">मेरे</button>
+<button id="tAdmin" style="display:none" data-i="navAdmin">मंज़ूरी</button>
+<button id="tSet" data-i="navSet">सेटिंग</button>
 </div>
 </div>
 
@@ -343,9 +278,9 @@ const $ = id => document.getElementById(id);
 const val = id => $(id).value.trim();
 const CATS = ['बयानात','तिलावत','नात','तर्जुमा'];
 const L = {
-hi:{"upNew": "नई रील", "adHead": "विज्ञापन", "adName": "दुकान या मदरसे का नाम", "adText": "दो लाइन की जानकारी (ज़रूरी नहीं)", "adPhone": "WhatsApp नंबर (ज़रूरी नहीं)", "adPhoto": "फ़ोटो (ज़रूरी नहीं)", "adAdd": "विज्ञापन जोड़िए", "adTag": "विज्ञापन", "adChat": "WhatsApp पर बात कीजिए", "adNeed": "पहले नाम लिखिए।", "adBadPhone": "नंबर पूरा लिखिए (10 अंक)।", "adDone": "हो गया। विज्ञापन जुड़ गया।", "adNone": "अभी कोई विज्ञापन नहीं है।", "adOn": "चालू करो", "adOff": "बंद करो", "adDelQ": "यह विज्ञापन हटा दें?", "edOpen": "✂️ वीडियो एडिट कीजिए", "edStart": "शुरू", "edEnd": "आख़िर", "edText": "वीडियो पर लिखाई (ज़रूरी नहीं)", "edPos": "लिखाई की जगह", "edTop": "ऊपर", "edMid": "बीच में", "edBot": "नीचे", "edMake": "वीडियो तैयार कीजिए", "edCancel": "रद्द कीजिए", "edSave": "फ़ोन में सेव कीजिए", "edDrop": "एडिट हटाइए, असली वीडियो रखिए", "edLoad": "वीडियो खुल रहा है...", "edBad": "यह वीडियो एडिट के लिए नहीं खुला।", "edNo": "इस फ़ोन के ब्राउज़र में एडिट नहीं चलता। Chrome में खोलिए।", "edShort": "कम से कम 1 सेकंड रखिए।", "edLong": "एडिट वाला वीडियो 3 मिनट तक ही हो सकता है।", "edMaking": "वीडियो बन रहा है, स्क्रीन चालू रखिए और बाहर मत जाइए:", "edLeft": "आप बाहर चले गए, इसलिए काम रुक गया। फिर से तैयार कीजिए।", "edOk": "तैयार है। देख लीजिए, फिर नीचे से जाँच के लिए भेजिए। साइज़:", "edWait": "वीडियो बन रहा है, थोड़ा रुकिए।", "sndOn": "आवाज़ चालू", "sndOff": "आवाज़ बंद: वीडियो दबाइए", "delFail": "वीडियो की फ़ाइल नहीं हटी। Supabase वाला कोड चलाइए।", "vidNotFound": "यह वीडियो नहीं मिला।", "err": "गलती: ", "signupDone": "हो गया। अपने ईमेल में आया लिंक दबाकर पुष्टि कीजिए।", "back": "← वापस", "sending": "भेज रहे हैं...", "repDup": "आप इस वीडियो की शिकायत पहले ही कर चुके हैं।", "repThanks": "शुक्रिया। आपकी शिकायत हम तक पहुँच गई।", "shareText": "Halal Content पर देखिए: ", "linkCopied": "लिंक कॉपी हो गया।", "copyLink": "यह लिंक कॉपी कीजिए:", "loading": "लोड हो रहा है...", "checkNet": "नेट जाँचिए", "noName": "बिना नाम", "editProf": "प्रोफ़ाइल बदलें", "following": "फ़ॉलो कर रहे हैं", "follow": "फ़ॉलो करें", "share": "शेयर", "rmName": "नाम हटाओ", "rmNameQ": "इस यूज़र का नाम हटा दें?", "noVidProf": "अभी कोई वीडियो नहीं है।", "nameLen": "नाम 2 से 30 अक्षर का रखिए।", "saving": "सेव हो रहा है...", "profSaved": "हो गया। आपकी प्रोफ़ाइल सेव हो गई।", "needName": "पहले अपना नाम सेव कीजिए, फिर फ़ोटो लगाइए।", "onlyPhoto": "सिर्फ़ फ़ोटो चुनिए।", "photoSending": "फ़ोटो भेज रहे हैं...", "photoBad": "यह फ़ोटो नहीं खुली। दूसरी फ़ोटो चुनिए।", "photoDone": "हो गया। आपकी फ़ोटो लग गई।", "noPhoto": "अभी कोई फ़ोटो लगी नहीं है।", "photoDelQ": "अपनी फ़ोटो हटा दें?", "photoDeleted": "फ़ोटो हटा दी गई।", "ago_now": "अभी", "ago_min": " मिनट", "ago_hr": " घंटे", "ago_day": " दिन", "ago_wk": " हफ़्ते", "replyTo": "{n} को जवाब", "writeReply": "जवाब लिखिए", "writeCom": "कमेंट लिखिए", "noCom1": "अभी कोई कमेंट नहीं है", "noCom2": "पहला कमेंट आप कीजिए।", "like": "लाइक", "reply": "जवाब", "remove": "हटाओ", "delComQ": "यह कमेंट हटा दें?", "hideRep": "── जवाब छिपाएँ", "viewRep": "── {n} जवाब देखें", "writeFirst": "पहले कुछ लिखिए।", "noMyVid": "आपने अभी कोई वीडियो नहीं भेजा है।", "approved": "मंज़ूर", "inReview": "जाँच में", "noVidFeed": "अभी कोई वीडियो नहीं है, इन शा अल्लाह जल्द आएँगे।", "report": "रिपोर्ट", "delVidForeverQ": "इस वीडियो को हमेशा के लिए हटा दें?", "counting": "गिन रहे हैं...", "used": "भरी: ", "leftMB": " MB | बाक़ी: ", "pctUsed": "% भरी)", "spaceWarn": " | ध्यान दें: जगह ख़त्म होने वाली है।", "noPend": "कोई वीडियो इंतज़ार में नहीं है।", "approve": "मंज़ूर करो", "delVidQ": "इस वीडियो को हटा दें?", "noRep": "अभी कोई शिकायत नहीं है।", "repsLabel": " शिकायत: ", "rmVideo": "वीडियो हटाओ", "dismiss": "शिकायत ख़ारिज करो", "pickVid": "पहले वीडियो चुनिए।", "writeTitle": "शीर्षक लिखिए।", "tooBig": "वीडियो 30 MB से बड़ा है।", "uploading": "भेज रहे हैं... थोड़ा रुकिए।", "uploadDone": "हो गया। आपका वीडियो जाँच में है।", "email_ph": "ईमेल", "pass_ph": "पासवर्ड (कम से कम 6 अक्षर)", "signup": "नया अकाउंट बनाइए", "login": "लॉगिन कीजिए", "videos": "वीडियो", "followers": "फ़ॉलोअर", "followingL": "फ़ॉलोइंग", "upTitle": "वीडियो अपलोड करें", "upPick": "वीडियो चुनिए (30 MB तक)", "category": "श्रेणी", "titleL": "शीर्षक", "title_ph": "वीडियो का शीर्षक", "descL": "विवरण (300 अक्षर तक, ज़रूरी नहीं)", "desc_ph": "इस वीडियो के बारे में लिखिए", "sendReview": "शेयर करें", "upNote": "आपका वीडियो जाँच के बाद ही सबको दिखेगा। सिर्फ़ बयानात, तिलावत, नात और तर्जुमा के वीडियो भेजिए। सिर्फ़ अपना बनाया हुआ, या जिसकी इजाज़त हो, वही वीडियो डालिए।", "myProfTitle": "मेरी प्रोफ़ाइल", "avPick": "फ़ोटो चुनिए", "avDel": "फ़ोटो हटाइए", "nameL": "आपका नाम (सबको दिखेगा)", "name_ph": "अपना नाम लिखिए", "bioL": "अपने बारे में (150 अक्षर तक)", "bio_ph": "अपने बारे में दो लाइन लिखिए", "saveProf": "प्रोफ़ाइल सेव कीजिए", "viewMyProf": "मेरी प्रोफ़ाइल देखिए", "myVideos": "मेरे वीडियो", "spaceTitle": "वीडियो की जगह (1 GB)", "pendTitle": "मंज़ूरी के इंतज़ार में", "repsTitle": "शिकायतें", "rulesTitle": "हलाल कंटेंट के नियम", "rulesGood": "<b>क्या चलेगा</b><br>बयानात<br>क़ुरान की तिलावत<br>क़ुरान का तर्जुमा और सूरतें<br>नात शरीफ़<br>सिर्फ़ अपना बनाया या इजाज़त वाला वीडियो", "rulesBad": "<b>क्या नहीं चलेगा</b><br>नाच-गाना और बाजे<br>गेमिंग और खेल-कूद के वीडियो<br>अश्लील कंटेंट<br>दूसरों के बनाए वीडियो बिना इजाज़त", "navHome": "होम", "navUp": "अपलोड", "navMine": "मेरे", "navAdmin": "मंज़ूरी", "navSet": "सेटिंग", "navSearch": "खोजें", "searchPh": "नाम लिखकर खोजिए", "searchHint": "किसी का नाम लिखिए, फिर उसकी प्रोफ़ाइल खुलेगी।", "searchNone": "कोई नहीं मिला।", "block": "ब्लॉक करें", "unblock": "अनब्लॉक करें", "blockQ": "इस यूज़र को ब्लॉक करें? इसकी वीडियो और कमेंट आपको नहीं दिखेंगे।", "blockedMsg": "आपने इस यूज़र को ब्लॉक किया है।", "sBlocked": "ब्लॉक किए हुए यूज़र", "noBlocked": "कोई ब्लॉक नहीं है।", "repTitle": "शिकायत का कारण", "repSend": "शिकायत भेजिए", "cancel": "रद्द कीजिए", "comments": "कमेंट", "sendBtn": "भेजें", "sLang": "भाषा", "sSound": "आवाज़", "sSoundOn": "वीडियो शुरू से आवाज़ के साथ चलें", "sAccount": "खाता", "sNewPass": "नया पासवर्ड (कम से कम 6 अक्षर)", "sChangePass": "पासवर्ड बदलिए", "passShort": "पासवर्ड कम से कम 6 अक्षर का रखिए।", "passDone": "हो गया। पासवर्ड बदल गया।", "sAbout": "ऐप के बारे में", "aboutTxt": "Halal Content: बयानात, तिलावत, नात और तर्जुमा के लिए एक साफ़-सुथरा इस्लामी रील ऐप।", "sLogout": "लॉगआउट"},
-en:{"upNew": "New reel", "adHead": "Ads", "adName": "Shop or madrasa name", "adText": "Two lines of detail (optional)", "adPhone": "WhatsApp number (optional)", "adPhoto": "Photo (optional)", "adAdd": "Add ad", "adTag": "Advertisement", "adChat": "Chat on WhatsApp", "adNeed": "Write the name first.", "adBadPhone": "Enter the full number (10 digits).", "adDone": "Done. The ad was added.", "adNone": "No ads yet.", "adOn": "Turn on", "adOff": "Turn off", "adDelQ": "Delete this ad?", "edOpen": "✂️ Edit video", "edStart": "Start", "edEnd": "End", "edText": "Text on video (optional)", "edPos": "Text position", "edTop": "Top", "edMid": "Middle", "edBot": "Bottom", "edMake": "Make video", "edCancel": "Cancel", "edSave": "Save to phone", "edDrop": "Remove edit, keep original", "edLoad": "Opening video...", "edBad": "This video could not be opened for editing.", "edNo": "Editing does not work in this browser. Open in Chrome.", "edShort": "Keep at least 1 second.", "edLong": "An edited video can be up to 3 minutes.", "edMaking": "Making video, keep the screen on and stay here:", "edLeft": "You left the page, so it stopped. Make it again.", "edOk": "Ready. Check it, then send it for review below. Size:", "edWait": "The video is being made, please wait.", "sndOn": "Sound on", "sndOff": "Sound off: tap the video", "delFail": "The video file was not deleted. Run the Supabase code.", "vidNotFound": "This video was not found.", "err": "Error: ", "signupDone": "Done. Tap the link sent to your email to confirm.", "back": "← Back", "sending": "Sending...", "repDup": "You have already reported this video.", "repThanks": "Thank you. Your report has reached us.", "shareText": "Watch on Halal Content: ", "linkCopied": "Link copied.", "copyLink": "Copy this link:", "loading": "Loading...", "checkNet": "Check your internet", "noName": "No name", "editProf": "Edit profile", "following": "Following", "follow": "Follow", "share": "Share", "rmName": "Remove name", "rmNameQ": "Remove this user’s name?", "noVidProf": "No videos yet.", "nameLen": "Name must be 2 to 30 characters.", "saving": "Saving...", "profSaved": "Done. Your profile is saved.", "needName": "Save your name first, then add a photo.", "onlyPhoto": "Choose a photo only.", "photoSending": "Uploading photo...", "photoBad": "This photo could not be opened. Choose another.", "photoDone": "Done. Your photo is set.", "noPhoto": "You have no photo yet.", "photoDelQ": "Remove your photo?", "photoDeleted": "Photo removed.", "ago_now": "now", "ago_min": " min", "ago_hr": " h", "ago_day": " d", "ago_wk": " w", "replyTo": "Reply to {n}", "writeReply": "Write a reply", "writeCom": "Write a comment", "noCom1": "No comments yet", "noCom2": "Be the first to comment.", "like": "Like", "reply": "Reply", "remove": "Remove", "delComQ": "Delete this comment?", "hideRep": "── Hide replies", "viewRep": "── View {n} replies", "writeFirst": "Write something first.", "noMyVid": "You have not sent any video yet.", "approved": "Approved", "inReview": "In review", "noVidFeed": "No videos yet, in sha Allah they will come soon.", "report": "Report", "delVidForeverQ": "Delete this video forever?", "counting": "Counting...", "used": "Used: ", "leftMB": " MB | Left: ", "pctUsed": "% used)", "spaceWarn": " | Warning: space is almost full.", "noPend": "No videos waiting.", "approve": "Approve", "delVidQ": "Delete this video?", "noRep": "No reports yet.", "repsLabel": " reports: ", "rmVideo": "Delete video", "dismiss": "Dismiss reports", "pickVid": "Choose a video first.", "writeTitle": "Write a title.", "tooBig": "Video is larger than 30 MB.", "uploading": "Sending... please wait.", "uploadDone": "Done. Your video is in review.", "email_ph": "Email", "pass_ph": "Password (at least 6 characters)", "signup": "Create new account", "login": "Log in", "videos": "Videos", "followers": "Followers", "followingL": "Following", "upTitle": "Upload video", "upPick": "Choose video (up to 30 MB)", "category": "Category", "titleL": "Title", "title_ph": "Video title", "descL": "Description (up to 300 characters, optional)", "desc_ph": "Write about this video", "sendReview": "Share", "upNote": "Your video will be shown to everyone only after review. Send only Bayanat, Tilawat, Naat and Tarjuma videos. Upload only videos you made yourself or have permission for.", "myProfTitle": "My profile", "avPick": "Choose photo", "avDel": "Remove photo", "nameL": "Your name (visible to everyone)", "name_ph": "Write your name", "bioL": "About you (up to 150 characters)", "bio_ph": "Write two lines about yourself", "saveProf": "Save profile", "viewMyProf": "View my profile", "myVideos": "My videos", "spaceTitle": "Video space (1 GB)", "pendTitle": "Waiting for approval", "repsTitle": "Reports", "rulesTitle": "Halal Content rules", "rulesGood": "<b>Allowed</b><br>Bayanat (talks)<br>Quran recitation<br>Quran translation and surahs<br>Naat Sharif<br>Only your own or permitted videos", "rulesBad": "<b>Not allowed</b><br>Dancing, songs and musical instruments<br>Gaming and sports videos<br>Obscene content<br>Others’ videos without permission", "navHome": "Home", "navUp": "Upload", "navMine": "Mine", "navAdmin": "Approvals", "navSet": "Settings", "navSearch": "Search", "searchPh": "Search by name", "searchHint": "Type a name to find people.", "searchNone": "No one found.", "block": "Block", "unblock": "Unblock", "blockQ": "Block this user? You will not see their videos or comments.", "blockedMsg": "You have blocked this user.", "sBlocked": "Blocked users", "noBlocked": "No blocked users.", "repTitle": "Reason for report", "repSend": "Send report", "cancel": "Cancel", "comments": "Comments", "sendBtn": "Send", "sLang": "Language", "sSound": "Sound", "sSoundOn": "Play videos with sound", "sAccount": "Account", "sNewPass": "New password (at least 6 characters)", "sChangePass": "Change password", "passShort": "Password must be at least 6 characters.", "passDone": "Done. Password changed.", "sAbout": "About the app", "aboutTxt": "Halal Content: a clean Islamic reels app for bayanat, tilawat, naat and tarjuma.", "sLogout": "Log out", "बयानात": "Bayanat", "तिलावत": "Tilawat", "नात": "Naat", "तर्जुमा": "Tarjuma", "नाच-गाना या बाजे": "Dancing, songs or instruments", "गेमिंग या खेल-कूद": "Gaming or sports", "अश्लील कंटेंट": "Obscene content", "गलत जानकारी": "False information", "कुछ और": "Something else"},
-ur:{"upNew": "نئی ریل", "adHead": "اشتہار", "adName": "دکان یا مدرسے کا نام", "adText": "دو لائن معلومات (ضروری نہیں)", "adPhone": "WhatsApp نمبر (ضروری نہیں)", "adPhoto": "تصویر (ضروری نہیں)", "adAdd": "اشتہار شامل کریں", "adTag": "اشتہار", "adChat": "WhatsApp پر بات کریں", "adNeed": "پہلے نام لکھیں۔", "adBadPhone": "پورا نمبر لکھیں (10 ہندسے)۔", "adDone": "ہو گیا۔ اشتہار شامل ہو گیا۔", "adNone": "ابھی کوئی اشتہار نہیں ہے۔", "adOn": "چالو کریں", "adOff": "بند کریں", "adDelQ": "یہ اشتہار ہٹا دیں؟", "edOpen": "✂️ ویڈیو ایڈٹ کریں", "edStart": "شروع", "edEnd": "آخر", "edText": "ویڈیو پر تحریر (ضروری نہیں)", "edPos": "تحریر کی جگہ", "edTop": "اوپر", "edMid": "درمیان میں", "edBot": "نیچے", "edMake": "ویڈیو تیار کریں", "edCancel": "منسوخ کریں", "edSave": "فون میں محفوظ کریں", "edDrop": "ایڈٹ ہٹائیں، اصل ویڈیو رکھیں", "edLoad": "ویڈیو کھل رہی ہے...", "edBad": "یہ ویڈیو ایڈٹ کے لیے نہیں کھلی۔", "edNo": "اس براؤزر میں ایڈٹ نہیں چلتا۔ Chrome میں کھولیں۔", "edShort": "کم از کم 1 سیکنڈ رکھیں۔", "edLong": "ایڈٹ والی ویڈیو 3 منٹ تک ہو سکتی ہے۔", "edMaking": "ویڈیو بن رہی ہے، اسکرین چالو رکھیں اور باہر نہ جائیں:", "edLeft": "آپ باہر چلے گئے، اس لیے کام رک گیا۔ دوبارہ تیار کریں۔", "edOk": "تیار ہے۔ دیکھ لیں، پھر نیچے سے جانچ کے لیے بھیجیں۔ سائز:", "edWait": "ویڈیو بن رہی ہے، تھوڑا انتظار کریں۔", "sndOn": "آواز چالو", "sndOff": "آواز بند: ویڈیو دبائیں", "delFail": "ویڈیو کی فائل نہیں ہٹی۔ Supabase والا کوڈ چلائیں۔", "vidNotFound": "یہ ویڈیو نہیں ملی۔", "err": "غلطی: ", "signupDone": "ہو گیا۔ اپنے ای میل میں آیا لنک دبا کر تصدیق کریں۔", "back": "← واپس", "sending": "بھیج رہے ہیں...", "repDup": "آپ اس ویڈیو کی شکایت پہلے ہی کر چکے ہیں۔", "repThanks": "شکریہ۔ آپ کی شکایت ہم تک پہنچ گئی۔", "shareText": "Halal Content پر دیکھیں: ", "linkCopied": "لنک کاپی ہو گیا۔", "copyLink": "یہ لنک کاپی کریں:", "loading": "لوڈ ہو رہا ہے...", "checkNet": "نیٹ چیک کریں", "noName": "بے نام", "editProf": "پروفائل بدلیں", "following": "فالو کر رہے ہیں", "follow": "فالو کریں", "share": "شیئر", "rmName": "نام ہٹاؤ", "rmNameQ": "اس صارف کا نام ہٹا دیں؟", "noVidProf": "ابھی کوئی ویڈیو نہیں ہے۔", "nameLen": "نام 2 سے 30 حروف کا رکھیں۔", "saving": "محفوظ ہو رہا ہے...", "profSaved": "ہو گیا۔ آپ کی پروفائل محفوظ ہو گئی۔", "needName": "پہلے اپنا نام محفوظ کریں، پھر تصویر لگائیں۔", "onlyPhoto": "صرف تصویر منتخب کریں۔", "photoSending": "تصویر بھیج رہے ہیں...", "photoBad": "یہ تصویر نہیں کھلی۔ دوسری تصویر منتخب کریں۔", "photoDone": "ہو گیا۔ آپ کی تصویر لگ گئی۔", "noPhoto": "ابھی کوئی تصویر نہیں لگی۔", "photoDelQ": "اپنی تصویر ہٹا دیں؟", "photoDeleted": "تصویر ہٹا دی گئی۔", "ago_now": "ابھی", "ago_min": " منٹ", "ago_hr": " گھنٹے", "ago_day": " دن", "ago_wk": " ہفتے", "replyTo": "{n} کو جواب", "writeReply": "جواب لکھیں", "writeCom": "تبصرہ لکھیں", "noCom1": "ابھی کوئی تبصرہ نہیں ہے", "noCom2": "پہلا تبصرہ آپ کریں۔", "like": "لائک", "reply": "جواب", "remove": "ہٹاؤ", "delComQ": "یہ تبصرہ ہٹا دیں؟", "hideRep": "── جوابات چھپائیں", "viewRep": "── {n} جوابات دیکھیں", "writeFirst": "پہلے کچھ لکھیں۔", "noMyVid": "آپ نے ابھی کوئی ویڈیو نہیں بھیجی۔", "approved": "منظور", "inReview": "جانچ میں", "noVidFeed": "ابھی کوئی ویڈیو نہیں ہے، ان شاء اللہ جلد آئیں گی۔", "report": "رپورٹ", "delVidForeverQ": "اس ویڈیو کو ہمیشہ کے لیے ہٹا دیں؟", "counting": "گن رہے ہیں...", "used": "بھری: ", "leftMB": " MB | باقی: ", "pctUsed": "% بھری)", "spaceWarn": " | دھیان دیں: جگہ ختم ہونے والی ہے۔", "noPend": "کوئی ویڈیو انتظار میں نہیں ہے۔", "approve": "منظور کرو", "delVidQ": "اس ویڈیو کو ہٹا دیں؟", "noRep": "ابھی کوئی شکایت نہیں ہے۔", "repsLabel": " شکایات: ", "rmVideo": "ویڈیو ہٹاؤ", "dismiss": "شکایت خارج کرو", "pickVid": "پہلے ویڈیو منتخب کریں۔", "writeTitle": "عنوان لکھیں۔", "tooBig": "ویڈیو 30 MB سے بڑی ہے۔", "uploading": "بھیج رہے ہیں... تھوڑا رکیں۔", "uploadDone": "ہو گیا۔ آپ کی ویڈیو جانچ میں ہے۔", "email_ph": "ای میل", "pass_ph": "پاس ورڈ (کم از کم 6 حروف)", "signup": "نیا اکاؤنٹ بنائیں", "login": "لاگ ان کریں", "videos": "ویڈیوز", "followers": "فالوورز", "followingL": "فالونگ", "upTitle": "ویڈیو اپلوڈ کریں", "upPick": "ویڈیو منتخب کریں (30 MB تک)", "category": "زمرہ", "titleL": "عنوان", "title_ph": "ویڈیو کا عنوان", "descL": "تفصیل (300 حروف تک، اختیاری)", "desc_ph": "اس ویڈیو کے بارے میں لکھیں", "sendReview": "شیئر کریں", "upNote": "آپ کی ویڈیو جانچ کے بعد ہی سب کو دکھائی دے گی۔ صرف بیانات، تلاوت، نعت اور ترجمہ کی ویڈیوز بھیجیں۔ صرف اپنی بنائی ہوئی، یا جس کی اجازت ہو، وہی ویڈیو ڈالیں۔", "myProfTitle": "میری پروفائل", "avPick": "تصویر منتخب کریں", "avDel": "تصویر ہٹائیں", "nameL": "آپ کا نام (سب کو دکھائی دے گا)", "name_ph": "اپنا نام لکھیں", "bioL": "اپنے بارے میں (150 حروف تک)", "bio_ph": "اپنے بارے میں دو لائنیں لکھیں", "saveProf": "پروفائل محفوظ کریں", "viewMyProf": "میری پروفائل دیکھیں", "myVideos": "میری ویڈیوز", "spaceTitle": "ویڈیو کی جگہ (1 GB)", "pendTitle": "منظوری کے انتظار میں", "repsTitle": "شکایات", "rulesTitle": "حلال کنٹینٹ کے اصول", "rulesGood": "<b>کیا چلے گا</b><br>بیانات<br>قرآن کی تلاوت<br>قرآن کا ترجمہ اور سورتیں<br>نعت شریف<br>صرف اپنی بنائی یا اجازت والی ویڈیو", "rulesBad": "<b>کیا نہیں چلے گا</b><br>ناچ گانا اور باجے<br>گیمنگ اور کھیل کود کی ویڈیوز<br>فحش مواد<br>دوسروں کی بنائی ویڈیو بغیر اجازت", "navHome": "ہوم", "navUp": "اپلوڈ", "navMine": "میرا", "navAdmin": "منظوری", "navSet": "سیٹنگ", "navSearch": "تلاش", "searchPh": "نام لکھ کر تلاش کریں", "searchHint": "کسی کا نام لکھیں، پھر اس کی پروفائل کھلے گی۔", "searchNone": "کوئی نہیں ملا۔", "block": "بلاک کریں", "unblock": "ان بلاک کریں", "blockQ": "اس صارف کو بلاک کریں؟ اس کی ویڈیوز اور تبصرے آپ کو نظر نہیں آئیں گے۔", "blockedMsg": "آپ نے اس صارف کو بلاک کیا ہے۔", "sBlocked": "بلاک کیے ہوئے صارفین", "noBlocked": "کوئی بلاک نہیں ہے۔", "repTitle": "شکایت کی وجہ", "repSend": "شکایت بھیجیں", "cancel": "منسوخ کریں", "comments": "تبصرے", "sendBtn": "بھیجیں", "sLang": "زبان", "sSound": "آواز", "sSoundOn": "ویڈیو شروع سے آواز کے ساتھ چلیں", "sAccount": "اکاؤنٹ", "sNewPass": "نیا پاس ورڈ (کم از کم 6 حروف)", "sChangePass": "پاس ورڈ بدلیں", "passShort": "پاس ورڈ کم از کم 6 حروف کا رکھیں۔", "passDone": "ہو گیا۔ پاس ورڈ بدل گیا۔", "sAbout": "ایپ کے بارے میں", "aboutTxt": "Halal Content: بیانات، تلاوت، نعت اور ترجمہ کے لیے ایک صاف ستھری اسلامی ریل ایپ۔", "sLogout": "لاگ آؤٹ", "बयानात": "بیانات", "तिलावत": "تلاوت", "नात": "نعت", "तर्जुमा": "ترجمہ", "नाच-गाना या बाजे": "ناچ گانا یا باجے", "गेमिंग या खेल-कूद": "گیمنگ یا کھیل کود", "अश्लील कंटेंट": "فحش مواد", "गलत जानकारी": "غلط معلومات", "कुछ और": "کچھ اور"}
+hi:{"sndOn": "आवाज़ चालू", "sndOff": "आवाज़ बंद: वीडियो दबाइए", "delFail": "वीडियो की फ़ाइल नहीं हटी। Supabase वाला कोड चलाइए।", "vidNotFound": "यह वीडियो नहीं मिला।", "err": "गलती: ", "signupDone": "हो गया। अपने ईमेल में आया लिंक दबाकर पुष्टि कीजिए।", "back": "← वापस", "sending": "भेज रहे हैं...", "repDup": "आप इस वीडियो की शिकायत पहले ही कर चुके हैं।", "repThanks": "शुक्रिया। आपकी शिकायत हम तक पहुँच गई।", "shareText": "Halal Content पर देखिए: ", "linkCopied": "लिंक कॉपी हो गया।", "copyLink": "यह लिंक कॉपी कीजिए:", "loading": "लोड हो रहा है...", "checkNet": "नेट जाँचिए", "noName": "बिना नाम", "editProf": "प्रोफ़ाइल बदलें", "following": "फ़ॉलो कर रहे हैं", "follow": "फ़ॉलो करें", "share": "शेयर", "rmName": "नाम हटाओ", "rmNameQ": "इस यूज़र का नाम हटा दें?", "noVidProf": "अभी कोई वीडियो नहीं है।", "nameLen": "नाम 2 से 30 अक्षर का रखिए।", "saving": "सेव हो रहा है...", "profSaved": "हो गया। आपकी प्रोफ़ाइल सेव हो गई।", "needName": "पहले अपना नाम सेव कीजिए, फिर फ़ोटो लगाइए।", "onlyPhoto": "सिर्फ़ फ़ोटो चुनिए।", "photoSending": "फ़ोटो भेज रहे हैं...", "photoBad": "यह फ़ोटो नहीं खुली। दूसरी फ़ोटो चुनिए।", "photoDone": "हो गया। आपकी फ़ोटो लग गई।", "noPhoto": "अभी कोई फ़ोटो लगी नहीं है।", "photoDelQ": "अपनी फ़ोटो हटा दें?", "photoDeleted": "फ़ोटो हटा दी गई।", "ago_now": "अभी", "ago_min": " मिनट", "ago_hr": " घंटे", "ago_day": " दिन", "ago_wk": " हफ़्ते", "replyTo": "{n} को जवाब", "writeReply": "जवाब लिखिए", "writeCom": "कमेंट लिखिए", "noCom1": "अभी कोई कमेंट नहीं है", "noCom2": "पहला कमेंट आप कीजिए।", "like": "लाइक", "reply": "जवाब", "remove": "हटाओ", "delComQ": "यह कमेंट हटा दें?", "hideRep": "── जवाब छिपाएँ", "viewRep": "── {n} जवाब देखें", "writeFirst": "पहले कुछ लिखिए।", "noMyVid": "आपने अभी कोई वीडियो नहीं भेजा है।", "approved": "मंज़ूर", "inReview": "जाँच में", "noVidFeed": "अभी कोई वीडियो नहीं है, इन शा अल्लाह जल्द आएँगे।", "report": "रिपोर्ट", "delVidForeverQ": "इस वीडियो को हमेशा के लिए हटा दें?", "counting": "गिन रहे हैं...", "used": "भरी: ", "leftMB": " MB | बाक़ी: ", "pctUsed": "% भरी)", "spaceWarn": " | ध्यान दें: जगह ख़त्म होने वाली है।", "noPend": "कोई वीडियो इंतज़ार में नहीं है।", "approve": "मंज़ूर करो", "delVidQ": "इस वीडियो को हटा दें?", "noRep": "अभी कोई शिकायत नहीं है।", "repsLabel": " शिकायत: ", "rmVideo": "वीडियो हटाओ", "dismiss": "शिकायत ख़ारिज करो", "pickVid": "पहले वीडियो चुनिए।", "writeTitle": "शीर्षक लिखिए।", "tooBig": "वीडियो 30 MB से बड़ा है।", "uploading": "भेज रहे हैं... थोड़ा रुकिए।", "uploadDone": "हो गया। आपका वीडियो जाँच में है।", "email_ph": "ईमेल", "pass_ph": "पासवर्ड (कम से कम 6 अक्षर)", "signup": "नया अकाउंट बनाइए", "login": "लॉगिन कीजिए", "videos": "वीडियो", "followers": "फ़ॉलोअर", "followingL": "फ़ॉलोइंग", "upTitle": "वीडियो अपलोड करें", "upPick": "वीडियो चुनिए (30 MB तक)", "category": "श्रेणी", "titleL": "शीर्षक", "title_ph": "वीडियो का शीर्षक", "descL": "विवरण (300 अक्षर तक, ज़रूरी नहीं)", "desc_ph": "इस वीडियो के बारे में लिखिए", "sendReview": "जाँच के लिए भेजिए", "upNote": "आपका वीडियो जाँच के बाद ही सबको दिखेगा। सिर्फ़ बयानात, तिलावत, नात और तर्जुमा के वीडियो भेजिए। सिर्फ़ अपना बनाया हुआ, या जिसकी इजाज़त हो, वही वीडियो डालिए।", "myProfTitle": "मेरी प्रोफ़ाइल", "avPick": "फ़ोटो चुनिए", "avDel": "फ़ोटो हटाइए", "nameL": "आपका नाम (सबको दिखेगा)", "name_ph": "अपना नाम लिखिए", "bioL": "अपने बारे में (150 अक्षर तक)", "bio_ph": "अपने बारे में दो लाइन लिखिए", "saveProf": "प्रोफ़ाइल सेव कीजिए", "viewMyProf": "मेरी प्रोफ़ाइल देखिए", "myVideos": "मेरे वीडियो", "spaceTitle": "वीडियो की जगह (1 GB)", "pendTitle": "मंज़ूरी के इंतज़ार में", "repsTitle": "शिकायतें", "rulesTitle": "हलाल कंटेंट के नियम", "rulesGood": "<b>क्या चलेगा</b><br>बयानात<br>क़ुरान की तिलावत<br>क़ुरान का तर्जुमा और सूरतें<br>नात शरीफ़<br>सिर्फ़ अपना बनाया या इजाज़त वाला वीडियो", "rulesBad": "<b>क्या नहीं चलेगा</b><br>नाच-गाना और बाजे<br>गेमिंग और खेल-कूद के वीडियो<br>अश्लील कंटेंट<br>दूसरों के बनाए वीडियो बिना इजाज़त", "navHome": "होम", "navUp": "अपलोड", "navMine": "मेरे", "navAdmin": "मंज़ूरी", "navSet": "सेटिंग", "navSearch": "खोजें", "searchPh": "नाम लिखकर खोजिए", "searchHint": "किसी का नाम लिखिए, फिर उसकी प्रोफ़ाइल खुलेगी।", "searchNone": "कोई नहीं मिला।", "block": "ब्लॉक करें", "unblock": "अनब्लॉक करें", "blockQ": "इस यूज़र को ब्लॉक करें? इसकी वीडियो और कमेंट आपको नहीं दिखेंगे।", "blockedMsg": "आपने इस यूज़र को ब्लॉक किया है।", "sBlocked": "ब्लॉक किए हुए यूज़र", "noBlocked": "कोई ब्लॉक नहीं है।", "repTitle": "शिकायत का कारण", "repSend": "शिकायत भेजिए", "cancel": "रद्द कीजिए", "comments": "कमेंट", "sendBtn": "भेजें", "sLang": "भाषा", "sSound": "आवाज़", "sSoundOn": "वीडियो शुरू से आवाज़ के साथ चलें", "sAccount": "खाता", "sNewPass": "नया पासवर्ड (कम से कम 6 अक्षर)", "sChangePass": "पासवर्ड बदलिए", "passShort": "पासवर्ड कम से कम 6 अक्षर का रखिए।", "passDone": "हो गया। पासवर्ड बदल गया।", "sAbout": "ऐप के बारे में", "aboutTxt": "Halal Content: बयानात, तिलावत, नात और तर्जुमा के लिए एक साफ़-सुथरा इस्लामी रील ऐप।", "sLogout": "लॉगआउट"},
+en:{"sndOn": "Sound on", "sndOff": "Sound off: tap the video", "delFail": "The video file was not deleted. Run the Supabase code.", "vidNotFound": "This video was not found.", "err": "Error: ", "signupDone": "Done. Tap the link sent to your email to confirm.", "back": "← Back", "sending": "Sending...", "repDup": "You have already reported this video.", "repThanks": "Thank you. Your report has reached us.", "shareText": "Watch on Halal Content: ", "linkCopied": "Link copied.", "copyLink": "Copy this link:", "loading": "Loading...", "checkNet": "Check your internet", "noName": "No name", "editProf": "Edit profile", "following": "Following", "follow": "Follow", "share": "Share", "rmName": "Remove name", "rmNameQ": "Remove this user’s name?", "noVidProf": "No videos yet.", "nameLen": "Name must be 2 to 30 characters.", "saving": "Saving...", "profSaved": "Done. Your profile is saved.", "needName": "Save your name first, then add a photo.", "onlyPhoto": "Choose a photo only.", "photoSending": "Uploading photo...", "photoBad": "This photo could not be opened. Choose another.", "photoDone": "Done. Your photo is set.", "noPhoto": "You have no photo yet.", "photoDelQ": "Remove your photo?", "photoDeleted": "Photo removed.", "ago_now": "now", "ago_min": " min", "ago_hr": " h", "ago_day": " d", "ago_wk": " w", "replyTo": "Reply to {n}", "writeReply": "Write a reply", "writeCom": "Write a comment", "noCom1": "No comments yet", "noCom2": "Be the first to comment.", "like": "Like", "reply": "Reply", "remove": "Remove", "delComQ": "Delete this comment?", "hideRep": "── Hide replies", "viewRep": "── View {n} replies", "writeFirst": "Write something first.", "noMyVid": "You have not sent any video yet.", "approved": "Approved", "inReview": "In review", "noVidFeed": "No videos yet, in sha Allah they will come soon.", "report": "Report", "delVidForeverQ": "Delete this video forever?", "counting": "Counting...", "used": "Used: ", "leftMB": " MB | Left: ", "pctUsed": "% used)", "spaceWarn": " | Warning: space is almost full.", "noPend": "No videos waiting.", "approve": "Approve", "delVidQ": "Delete this video?", "noRep": "No reports yet.", "repsLabel": " reports: ", "rmVideo": "Delete video", "dismiss": "Dismiss reports", "pickVid": "Choose a video first.", "writeTitle": "Write a title.", "tooBig": "Video is larger than 30 MB.", "uploading": "Sending... please wait.", "uploadDone": "Done. Your video is in review.", "email_ph": "Email", "pass_ph": "Password (at least 6 characters)", "signup": "Create new account", "login": "Log in", "videos": "Videos", "followers": "Followers", "followingL": "Following", "upTitle": "Upload video", "upPick": "Choose video (up to 30 MB)", "category": "Category", "titleL": "Title", "title_ph": "Video title", "descL": "Description (up to 300 characters, optional)", "desc_ph": "Write about this video", "sendReview": "Send for review", "upNote": "Your video will be shown to everyone only after review. Send only Bayanat, Tilawat, Naat and Tarjuma videos. Upload only videos you made yourself or have permission for.", "myProfTitle": "My profile", "avPick": "Choose photo", "avDel": "Remove photo", "nameL": "Your name (visible to everyone)", "name_ph": "Write your name", "bioL": "About you (up to 150 characters)", "bio_ph": "Write two lines about yourself", "saveProf": "Save profile", "viewMyProf": "View my profile", "myVideos": "My videos", "spaceTitle": "Video space (1 GB)", "pendTitle": "Waiting for approval", "repsTitle": "Reports", "rulesTitle": "Halal Content rules", "rulesGood": "<b>Allowed</b><br>Bayanat (talks)<br>Quran recitation<br>Quran translation and surahs<br>Naat Sharif<br>Only your own or permitted videos", "rulesBad": "<b>Not allowed</b><br>Dancing, songs and musical instruments<br>Gaming and sports videos<br>Obscene content<br>Others’ videos without permission", "navHome": "Home", "navUp": "Upload", "navMine": "Mine", "navAdmin": "Approvals", "navSet": "Settings", "navSearch": "Search", "searchPh": "Search by name", "searchHint": "Type a name to find people.", "searchNone": "No one found.", "block": "Block", "unblock": "Unblock", "blockQ": "Block this user? You will not see their videos or comments.", "blockedMsg": "You have blocked this user.", "sBlocked": "Blocked users", "noBlocked": "No blocked users.", "repTitle": "Reason for report", "repSend": "Send report", "cancel": "Cancel", "comments": "Comments", "sendBtn": "Send", "sLang": "Language", "sSound": "Sound", "sSoundOn": "Play videos with sound", "sAccount": "Account", "sNewPass": "New password (at least 6 characters)", "sChangePass": "Change password", "passShort": "Password must be at least 6 characters.", "passDone": "Done. Password changed.", "sAbout": "About the app", "aboutTxt": "Halal Content: a clean Islamic reels app for bayanat, tilawat, naat and tarjuma.", "sLogout": "Log out", "बयानात": "Bayanat", "तिलावत": "Tilawat", "नात": "Naat", "तर्जुमा": "Tarjuma", "नाच-गाना या बाजे": "Dancing, songs or instruments", "गेमिंग या खेल-कूद": "Gaming or sports", "अश्लील कंटेंट": "Obscene content", "गलत जानकारी": "False information", "कुछ और": "Something else"},
+ur:{"sndOn": "آواز چالو", "sndOff": "آواز بند: ویڈیو دبائیں", "delFail": "ویڈیو کی فائل نہیں ہٹی۔ Supabase والا کوڈ چلائیں۔", "vidNotFound": "یہ ویڈیو نہیں ملی۔", "err": "غلطی: ", "signupDone": "ہو گیا۔ اپنے ای میل میں آیا لنک دبا کر تصدیق کریں۔", "back": "← واپس", "sending": "بھیج رہے ہیں...", "repDup": "آپ اس ویڈیو کی شکایت پہلے ہی کر چکے ہیں۔", "repThanks": "شکریہ۔ آپ کی شکایت ہم تک پہنچ گئی۔", "shareText": "Halal Content پر دیکھیں: ", "linkCopied": "لنک کاپی ہو گیا۔", "copyLink": "یہ لنک کاپی کریں:", "loading": "لوڈ ہو رہا ہے...", "checkNet": "نیٹ چیک کریں", "noName": "بے نام", "editProf": "پروفائل بدلیں", "following": "فالو کر رہے ہیں", "follow": "فالو کریں", "share": "شیئر", "rmName": "نام ہٹاؤ", "rmNameQ": "اس صارف کا نام ہٹا دیں؟", "noVidProf": "ابھی کوئی ویڈیو نہیں ہے۔", "nameLen": "نام 2 سے 30 حروف کا رکھیں۔", "saving": "محفوظ ہو رہا ہے...", "profSaved": "ہو گیا۔ آپ کی پروفائل محفوظ ہو گئی۔", "needName": "پہلے اپنا نام محفوظ کریں، پھر تصویر لگائیں۔", "onlyPhoto": "صرف تصویر منتخب کریں۔", "photoSending": "تصویر بھیج رہے ہیں...", "photoBad": "یہ تصویر نہیں کھلی۔ دوسری تصویر منتخب کریں۔", "photoDone": "ہو گیا۔ آپ کی تصویر لگ گئی۔", "noPhoto": "ابھی کوئی تصویر نہیں لگی۔", "photoDelQ": "اپنی تصویر ہٹا دیں؟", "photoDeleted": "تصویر ہٹا دی گئی۔", "ago_now": "ابھی", "ago_min": " منٹ", "ago_hr": " گھنٹے", "ago_day": " دن", "ago_wk": " ہفتے", "replyTo": "{n} کو جواب", "writeReply": "جواب لکھیں", "writeCom": "تبصرہ لکھیں", "noCom1": "ابھی کوئی تبصرہ نہیں ہے", "noCom2": "پہلا تبصرہ آپ کریں۔", "like": "لائک", "reply": "جواب", "remove": "ہٹاؤ", "delComQ": "یہ تبصرہ ہٹا دیں؟", "hideRep": "── جوابات چھپائیں", "viewRep": "── {n} جوابات دیکھیں", "writeFirst": "پہلے کچھ لکھیں۔", "noMyVid": "آپ نے ابھی کوئی ویڈیو نہیں بھیجی۔", "approved": "منظور", "inReview": "جانچ میں", "noVidFeed": "ابھی کوئی ویڈیو نہیں ہے، ان شاء اللہ جلد آئیں گی۔", "report": "رپورٹ", "delVidForeverQ": "اس ویڈیو کو ہمیشہ کے لیے ہٹا دیں؟", "counting": "گن رہے ہیں...", "used": "بھری: ", "leftMB": " MB | باقی: ", "pctUsed": "% بھری)", "spaceWarn": " | دھیان دیں: جگہ ختم ہونے والی ہے۔", "noPend": "کوئی ویڈیو انتظار میں نہیں ہے۔", "approve": "منظور کرو", "delVidQ": "اس ویڈیو کو ہٹا دیں؟", "noRep": "ابھی کوئی شکایت نہیں ہے۔", "repsLabel": " شکایات: ", "rmVideo": "ویڈیو ہٹاؤ", "dismiss": "شکایت خارج کرو", "pickVid": "پہلے ویڈیو منتخب کریں۔", "writeTitle": "عنوان لکھیں۔", "tooBig": "ویڈیو 30 MB سے بڑی ہے۔", "uploading": "بھیج رہے ہیں... تھوڑا رکیں۔", "uploadDone": "ہو گیا۔ آپ کی ویڈیو جانچ میں ہے۔", "email_ph": "ای میل", "pass_ph": "پاس ورڈ (کم از کم 6 حروف)", "signup": "نیا اکاؤنٹ بنائیں", "login": "لاگ ان کریں", "videos": "ویڈیوز", "followers": "فالوورز", "followingL": "فالونگ", "upTitle": "ویڈیو اپلوڈ کریں", "upPick": "ویڈیو منتخب کریں (30 MB تک)", "category": "زمرہ", "titleL": "عنوان", "title_ph": "ویڈیو کا عنوان", "descL": "تفصیل (300 حروف تک، اختیاری)", "desc_ph": "اس ویڈیو کے بارے میں لکھیں", "sendReview": "جانچ کے لیے بھیجیں", "upNote": "آپ کی ویڈیو جانچ کے بعد ہی سب کو دکھائی دے گی۔ صرف بیانات، تلاوت، نعت اور ترجمہ کی ویڈیوز بھیجیں۔ صرف اپنی بنائی ہوئی، یا جس کی اجازت ہو، وہی ویڈیو ڈالیں۔", "myProfTitle": "میری پروفائل", "avPick": "تصویر منتخب کریں", "avDel": "تصویر ہٹائیں", "nameL": "آپ کا نام (سب کو دکھائی دے گا)", "name_ph": "اپنا نام لکھیں", "bioL": "اپنے بارے میں (150 حروف تک)", "bio_ph": "اپنے بارے میں دو لائنیں لکھیں", "saveProf": "پروفائل محفوظ کریں", "viewMyProf": "میری پروفائل دیکھیں", "myVideos": "میری ویڈیوز", "spaceTitle": "ویڈیو کی جگہ (1 GB)", "pendTitle": "منظوری کے انتظار میں", "repsTitle": "شکایات", "rulesTitle": "حلال کنٹینٹ کے اصول", "rulesGood": "<b>کیا چلے گا</b><br>بیانات<br>قرآن کی تلاوت<br>قرآن کا ترجمہ اور سورتیں<br>نعت شریف<br>صرف اپنی بنائی یا اجازت والی ویڈیو", "rulesBad": "<b>کیا نہیں چلے گا</b><br>ناچ گانا اور باجے<br>گیمنگ اور کھیل کود کی ویڈیوز<br>فحش مواد<br>دوسروں کی بنائی ویڈیو بغیر اجازت", "navHome": "ہوم", "navUp": "اپلوڈ", "navMine": "میرا", "navAdmin": "منظوری", "navSet": "سیٹنگ", "navSearch": "تلاش", "searchPh": "نام لکھ کر تلاش کریں", "searchHint": "کسی کا نام لکھیں، پھر اس کی پروفائل کھلے گی۔", "searchNone": "کوئی نہیں ملا۔", "block": "بلاک کریں", "unblock": "ان بلاک کریں", "blockQ": "اس صارف کو بلاک کریں؟ اس کی ویڈیوز اور تبصرے آپ کو نظر نہیں آئیں گے۔", "blockedMsg": "آپ نے اس صارف کو بلاک کیا ہے۔", "sBlocked": "بلاک کیے ہوئے صارفین", "noBlocked": "کوئی بلاک نہیں ہے۔", "repTitle": "شکایت کی وجہ", "repSend": "شکایت بھیجیں", "cancel": "منسوخ کریں", "comments": "تبصرے", "sendBtn": "بھیجیں", "sLang": "زبان", "sSound": "آواز", "sSoundOn": "ویڈیو شروع سے آواز کے ساتھ چلیں", "sAccount": "اکاؤنٹ", "sNewPass": "نیا پاس ورڈ (کم از کم 6 حروف)", "sChangePass": "پاس ورڈ بدلیں", "passShort": "پاس ورڈ کم از کم 6 حروف کا رکھیں۔", "passDone": "ہو گیا۔ پاس ورڈ بدل گیا۔", "sAbout": "ایپ کے بارے میں", "aboutTxt": "Halal Content: بیانات، تلاوت، نعت اور ترجمہ کے لیے ایک صاف ستھری اسلامی ریل ایپ۔", "sLogout": "لاگ آؤٹ", "बयानात": "بیانات", "तिलावत": "تلاوت", "नात": "نعت", "तर्जुमा": "ترجمہ", "नाच-गाना या बाजे": "ناچ گانا یا باجے", "गेमिंग या खेल-कूद": "گیمنگ یا کھیل کود", "अश्लील कंटेंट": "فحش مواد", "गलत जानकारी": "غلط معلومات", "कुछ और": "کچھ اور"}
 };
 let lang = 'hi';
 try { lang = localStorage.getItem('lang') || 'hi'; } catch (e) {}
@@ -386,7 +321,6 @@ async function show(session) {
   const uid = me ? me.id : null;
   if (uid === shownId) return;
   shownId = uid;
-  upBack();
   $('comBox').style.display = 'none'; comId = null; closeRep();
   $('auth').style.display = session ? 'none' : 'block';
   $('app').style.display = session ? 'block' : 'none';
@@ -430,18 +364,18 @@ function showOnly(n) {
 }
 function tab(n) {
   closeProfile();
-  fromSearch = false; ownTab = false;
+  fromSearch = false;
   showOnly(n);
   document.querySelectorAll('video').forEach(v => v.pause());
   if (n === 'home') { curUser = null; drawChips(); loadFeed(); }
   if (n === 'mine') { loadName(); loadMine(); }
-  if (n === 'admin') { loadPending(); loadReports(); loadAds(); }
+  if (n === 'admin') { loadPending(); loadReports(); }
   if (n === 'search') { runSearch(); }
   if (n === 'settings') { drawSettings(); $('passMsg').textContent = ''; }
 }
 $('tHome').onclick = () => tab('home');
 $('tUp').onclick = () => tab('upload');
-$('tMine').onclick = () => { tab('mine'); ownTab = true; openProfile(me.id); };
+$('tMine').onclick = () => tab('mine');
 $('tAdmin').onclick = () => tab('admin');
 $('tSet').onclick = () => tab('settings');
 $('tSearch').onclick = () => tab('search');
@@ -510,22 +444,10 @@ async function shareApp(title, vid) {
   catch (e) { prompt(tr('copyLink'), url); }
 }
 
-// व्यू: 2 सेकंड देखने पर एक बार गिना जाता है (अपना वीडियो नहीं)
-const viewed = new Set();
-function startView(d) {
-  clearTimeout(d._vt);
-  if (!me || d._owner === me.id || viewed.has(d._vid)) return;
-  d._vt = setTimeout(async () => {
-    viewed.add(d._vid);
-    const q = await db.from('views').insert({ video_id: d._vid });
-    if (q.error && q.error.code !== '23505') viewed.delete(d._vid);
-  }, 2000);
-}
-const shortN = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n);
-let profId = null, profRun = 0, startId = null, ownTab = false;
+let profId = null, profRun = 0, startId = null;
 function closeProfile() { profId = null; profRun++; $('profView').style.display = 'none'; }
-$('pBack').onclick = () => { closeProfile(); if (ownTab) { ownTab = false; tab('home'); return; } if (fromSearch) return; curUser = null; drawChips(); loadFeed(); };
-$('myProf').onclick = () => { ownTab = true; openProfile(me.id); };
+$('pBack').onclick = () => { closeProfile(); if (fromSearch) return; curUser = null; drawChips(); loadFeed(); };
+$('myProf').onclick = () => { tab('home'); openProfile(me.id); };
 
 async function openProfile(uid) {
   profId = uid;
@@ -542,7 +464,7 @@ async function openProfile(uid) {
   const count = col => db.from('follows').select(col, { count: 'exact', head: true }).eq(col, uid);
   const [p, vids, fers, fing, mine] = await Promise.all([
     db.from('profiles').select('name,bio,avatar_url').eq('id', uid),
-    (uid === me.id ? db.from('videos').select('*').eq('user_id', uid) : db.from('videos').select('*').eq('status','approved').eq('user_id', uid)).order('created_at',{ascending:false}),
+    db.from('videos').select('*').eq('status','approved').eq('user_id', uid).order('created_at',{ascending:false}),
     count('following_id'),
     count('follower_id'),
     db.from('follows').select('following_id').eq('follower_id', me.id).eq('following_id', uid)
@@ -608,24 +530,14 @@ async function openProfile(uid) {
     });
   }
   if (blockedSet.has(uid)) { $('pGrid').innerHTML = '<div class="pmsg">' + tr('blockedMsg') + '</div>'; return; }
-  if (!vids.data.length) { $('pGrid').innerHTML = '<div class="pmsg">' + tr(uid === me.id ? 'noMyVid' : 'noVidProf') + '</div>'; return; }
-  const urls = await Promise.all(vids.data.map(v => signed(v.path)));
-  const vc = await db.from('video_view_counts').select('video_id,n').in('video_id', vids.data.map(v => v.id));
-  const views = {};
-  (vc.data || []).forEach(x => views[x.video_id] = x.n);
-  if (run !== profRun) return;
+  if (!vids.data.length) { $('pGrid').innerHTML = '<div class="pmsg">' + tr('noVidProf') + '</div>'; return; }
   $('pGrid').innerHTML = '';
-  vids.data.forEach((v, i) => {
-    const wait = v.status !== 'approved';
-    const d = document.createElement('div'); d.className = 'tile' + (wait ? ' wait' : '');
-    const vi = document.createElement('video');
-    vi.muted = true; vi.preload = 'metadata'; vi.setAttribute('playsinline','');
-    if (urls[i]) vi.src = urls[i] + '#t=0.5';
+  vids.data.forEach(v => {
+    const d = document.createElement('div'); d.className = 'tile';
+    const pl = document.createElement('div'); pl.className = 'play'; pl.textContent = '▶';
     const t = document.createElement('span'); t.textContent = v.title;
-    d.appendChild(vi); d.appendChild(t);
-    if (!wait) { const w = document.createElement('div'); w.className = 'vw'; w.textContent = '▶ ' + shortN(views[v.id] || 0); d.appendChild(w); }
-    if (wait) { const b = document.createElement('div'); b.className = 'pend'; b.textContent = tr('inReview'); d.appendChild(b); }
-    else d.onclick = () => { closeProfile(); ownTab = false; fromSearch = false; showOnly('home'); curUser = uid; startId = v.id; drawChips(); loadFeed(); };
+    d.appendChild(pl); d.appendChild(t);
+    d.onclick = () => { closeProfile(); if (fromSearch) { fromSearch = false; showOnly('home'); } curUser = uid; startId = v.id; drawChips(); loadFeed(); };
     $('pGrid').appendChild(d);
   });
 }
@@ -880,8 +792,6 @@ async function loadFeed() {
   const paintF = b => { const on = fset.has(b.dataset.u); b.className = 'fbtn' + (on ? ' on' : ''); b.textContent = on ? tr('following') : tr('follow'); };
   const comCounts = {};
   (cm.data || []).forEach(x => comCounts[x.video_id] = (comCounts[x.video_id] || 0) + 1);
-  const adq = await db.from('ads').select('id,title,body,phone,image').eq('active', true).order('created_at', { ascending: true });
-  const ads = adq.data || [];
   if (run !== loadRun) return;
   const counts = {};
   (lk.data || []).forEach(x => counts[x.video_id] = x.n);
@@ -892,18 +802,15 @@ async function loadFeed() {
     if (e.isIntersecting && !profId) {
       v.muted = !soundOn;
       v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
-      startView(e.target);
     } else {
       v.pause();
-      clearTimeout(e.target._vt);
     }
   }), { root: $('feed'), threshold: 0.7 });
   r.data.forEach((v, i) => {
     const d = document.createElement('div');
     d.className = 'reel';
-    d._vid = v.id; d._owner = v.user_id;
     const vi = document.createElement('video');
-    vi.src = urls[i]; vi.loop = true; vi.muted = true; vi.preload = 'metadata';
+    vi.src = urls[i]; vi.loop = true; vi.muted = true; vi.preload = 'none';
     vi.setAttribute('playsinline','');
     const c = document.createElement('div');
     c.className = 'cap';
@@ -1005,9 +912,6 @@ async function loadFeed() {
     $('feed').appendChild(d);
     if (v.id === startId) $('feed').scrollTop = d.offsetTop - $('feed').offsetTop;
     io.observe(d);
-    // हर 5 रील के बाद एक विज्ञापन; 5 से कम वीडियो हों तो आख़िर में एक
-    const slot = (i + 1) % 5 === 0 ? (i + 1) / 5 - 1 : (r.data.length < 5 && i === r.data.length - 1 ? 0 : -1);
-    if (ads.length && slot >= 0) $('feed').appendChild(adCard(ads[slot % ads.length]));
   });
   startId = null;
 }
@@ -1042,7 +946,7 @@ async function loadPending() {
     const d = document.createElement('div');
     d.className = 'vid';
     const vi = document.createElement('video');
-    vi.src = url; vi.controls = true; vi.preload = 'metadata'; vi.setAttribute('playsinline','');
+    vi.src = url; vi.controls = true; vi.preload = 'none'; vi.setAttribute('playsinline','');
     const t = document.createElement('div'); t.className = 'vt'; t.textContent = v.title;
     const s = document.createElement('div'); s.className = 'vs'; s.textContent = tc(v.category) + ' | ' + (names[v.user_id] || tr('noName'));
     const row = document.createElement('div'); row.className = 'row';
@@ -1086,7 +990,7 @@ async function loadReports() {
     const d = document.createElement('div');
     d.className = 'vid';
     const vi = document.createElement('video');
-    vi.src = url; vi.controls = true; vi.preload = 'metadata'; vi.setAttribute('playsinline','');
+    vi.src = url; vi.controls = true; vi.preload = 'none'; vi.setAttribute('playsinline','');
     const t = document.createElement('div'); t.className = 'vt'; t.textContent = v.title;
     const s = document.createElement('div'); s.className = 'vs';
     s.textContent = tc(v.category) + ' | ' + g[id].why.length + tr('repsLabel') + g[id].why.map(tc).join(', ');
@@ -1110,9 +1014,8 @@ async function loadReports() {
 }
 
 $('send').onclick = async () => {
-  const f = edFile || $('file').files[0];
+  const f = $('file').files[0];
   const t = val('title');
-  if (edBusy) { $('upmsg').textContent = tr('edWait'); return; }
   if (!f) { $('upmsg').textContent = tr('pickVid'); return; }
   if (!t) { $('upmsg').textContent = tr('writeTitle'); return; }
   if (f.size > 31457280) { $('upmsg').textContent = tr('tooBig'); return; }
@@ -1126,262 +1029,8 @@ $('send').onclick = async () => {
   $('send').disabled = false;
   if (ins.error) { await db.storage.from('videos').remove([path]); $('upmsg').textContent = tr('err') + ins.error.message; return; }
   $('upmsg').textContent = tr('uploadDone');
-  $('title').value = ''; $('desc').value = ''; upBack();
+  $('file').value = ''; $('title').value = ''; $('desc').value = '';
 };
-
-// ===== छोटा वीडियो एडिटर =====
-let edFile = null, edBusy = false, edRun = 0, edVid = null, edUrl = null, edOutUrl = null, edStop = null;
-const EDMAX = 180;
-const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-const once = (el, name) => new Promise((ok, bad) => {
-  const timer = setTimeout(() => bad(new Error('time')), 15000);
-  el.addEventListener(name, () => { clearTimeout(timer); ok(); }, { once: true });
-  el.addEventListener('error', () => { clearTimeout(timer); bad(new Error('video')); }, { once: true });
-});
-async function edSource(url) {
-  const v = document.createElement('video');
-  v.playsInline = true; v.preload = 'auto';
-  const ready = once(v, 'loadeddata');
-  v.src = url;
-  await ready;
-  if (!isFinite(v.duration)) {
-    v.currentTime = 1e7; await once(v, 'seeked');
-    const back = once(v, 'seeked'); v.currentTime = 0; await back;
-  }
-  if (!v.videoWidth || !isFinite(v.duration) || !v.duration) throw new Error('video');
-  return v;
-}
-function edDraw(can, v) {
-  const x = can.getContext('2d'), w = can.width, h = can.height;
-  x.drawImage(v, 0, 0, w, h);
-  const text = val('edTxt');
-  if (!text) return;
-  const size = Math.max(16, Math.round(Math.min(w, h) * .065));
-  x.font = '700 ' + size + 'px "Noto Sans Devanagari",sans-serif';
-  x.textAlign = 'center'; x.textBaseline = 'middle';
-  const lines = []; let line = '';
-  text.split(/\s+/).forEach(word => {
-    const t = line ? line + ' ' + word : word;
-    if (line && x.measureText(t).width > w * .86) { lines.push(line); line = word; } else line = t;
-  });
-  lines.push(line);
-  const lh = size * 1.5, tall = lines.length * lh, at = $('edAt').value;
-  const top = at === 'top' ? h * .08 : at === 'mid' ? (h - tall) / 2 : h * .88 - tall;
-  x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(w * .04, top - size * .3, w * .92, tall + size * .6);
-  x.fillStyle = '#fff';
-  lines.forEach((l, i) => x.fillText(l, w / 2, top + lh * i + lh / 2, w * .88));
-}
-function edReset() {
-  edRun++;
-  if (edStop) edStop();
-  edBusy = false; edFile = null;
-  if (edVid) { edVid.pause(); edVid.removeAttribute('src'); edVid = null; }
-  if (edUrl) { URL.revokeObjectURL(edUrl); edUrl = null; }
-  $('edOut').pause(); $('edOut').removeAttribute('src');
-  if (edOutUrl) { URL.revokeObjectURL(edOutUrl); edOutUrl = null; }
-  $('edBox').style.display = 'none'; $('edDone').style.display = 'none';
-  $('edMsg').textContent = ''; $('edTxt').value = ''; $('edMake').disabled = false;
-}
-const edTimes = () => { $('edS').textContent = clock(+$('edFrom').value); $('edE').textContent = clock(+$('edTo').value); };
-const edShow = () => { if (edVid && !edBusy) edDraw($('edCan'), edVid); };
-$('file').onchange = () => { edReset(); $('edOpen').style.display = $('file').files[0] ? 'block' : 'none'; };
-// ===== अपलोड के दो चरण: पहले चुनो, फिर लिखो और शेयर करो =====
-let prevUrl = null;
-function upBack() {
-  $('file').value = ''; edReset(); $('edOpen').style.display = 'none';
-  $('upPrev').pause(); $('upPrev').removeAttribute('src');
-  if (prevUrl) { URL.revokeObjectURL(prevUrl); prevUrl = null; }
-  $('upForm').style.display = 'none'; $('upPickStep').style.display = 'block';
-}
-$('upBig').onclick = () => { $('upmsg').textContent = ''; $('file').click(); };
-$('file').addEventListener('change', () => {
-  const f = $('file').files[0];
-  if (!f) return;
-  if (prevUrl) URL.revokeObjectURL(prevUrl);
-  prevUrl = URL.createObjectURL(f);
-  $('upPrev').src = prevUrl;
-  $('upPickStep').style.display = 'none'; $('upForm').style.display = 'block';
-});
-$('upBack').onclick = upBack;
-$('edOpen').onclick = async () => {
-  const f = $('file').files[0];
-  if (!f) return;
-  edReset();
-  if (!window.MediaRecorder || !$('edCan').captureStream) { $('edMsg').textContent = tr('edNo'); return; }
-  const run = edRun;
-  $('edMsg').textContent = tr('edLoad');
-  edUrl = URL.createObjectURL(f);
-  let v;
-  try { v = await edSource(edUrl); } catch (e) { if (run === edRun) $('edMsg').textContent = tr('edBad'); return; }
-  if (run !== edRun) return;
-  edVid = v;
-  v.onseeked = edShow;
-  const k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
-  $('edCan').width = Math.round(v.videoWidth * k / 2) * 2;
-  $('edCan').height = Math.round(v.videoHeight * k / 2) * 2;
-  $('edFrom').max = $('edTo').max = v.duration;
-  $('edFrom').value = 0; $('edTo').value = Math.min(v.duration, EDMAX);
-  edTimes();
-  $('edBox').style.display = 'block'; $('edMsg').textContent = '';
-  edShow();
-};
-['edFrom', 'edTo'].forEach(id => $(id).oninput = () => { edTimes(); if (edVid && !edBusy) edVid.currentTime = +$(id).value; });
-$('edTxt').oninput = edShow;
-$('edAt').onchange = edShow;
-$('edCancel').onclick = edReset;
-$('edDrop').onclick = edReset;
-$('edMake').onclick = async () => {
-  if (edBusy || !edVid) return;
-  const from = +$('edFrom').value, to = +$('edTo').value, len = to - from;
-  if (len < 1) { $('edMsg').textContent = tr('edShort'); return; }
-  if (len > EDMAX + .2) { $('edMsg').textContent = tr('edLong'); return; }
-  const run = ++edRun;
-  edBusy = true; edFile = null; $('edMake').disabled = true; $('edDone').style.display = 'none';
-  $('edMsg').textContent = tr('edMaking') + ' 0%';
-  // आवाज़ का रास्ता बटन दबते ही बनाना पड़ता है
-  const AC = window.AudioContext || window.webkitAudioContext;
-  const ac = new AC(); ac.resume();
-  let v, stream;
-  try {
-    v = await edSource(edUrl);
-    if (from > 0) { const s = once(v, 'seeked'); v.currentTime = from; await s; }
-    if (run !== edRun) throw new Error('stop');
-    const out = ac.createMediaStreamDestination();
-    ac.createMediaElementSource(v).connect(out);
-    const can = $('edCan');
-    edDraw(can, v);
-    stream = can.captureStream(30);
-    out.stream.getAudioTracks().forEach(t => stream.addTrack(t));
-    const type = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
-    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: Math.min(2500000, Math.floor(25 * 8388608 / len) - 128000), audioBitsPerSecond: 128000 });
-    const parts = [];
-    rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
-    await ac.resume();
-    await v.play();
-    if (run !== edRun) throw new Error('stop');
-    rec.start(1000);
-    await new Promise((ok, bad) => {
-      let frame;
-      const end = err => {
-        cancelAnimationFrame(frame); document.removeEventListener('visibilitychange', hidden); edStop = null; v.pause();
-        if (rec.state === 'inactive') { bad(err || new Error('video')); return; }
-        rec.onstop = () => err ? bad(err) : ok();
-        rec.stop();
-      };
-      const hidden = () => { if (document.hidden) end(new Error('left')); };
-      document.addEventListener('visibilitychange', hidden);
-      edStop = () => end(new Error('stop'));
-      v.onwaiting = () => { if (rec.state === 'recording') rec.pause(); };
-      v.onplaying = () => { if (rec.state === 'paused') rec.resume(); };
-      v.onerror = () => end(new Error('video'));
-      const tick = () => {
-        edDraw(can, v);
-        $('edMsg').textContent = tr('edMaking') + ' ' + Math.min(99, Math.max(0, Math.round((v.currentTime - from) / len * 100))) + '%';
-        if (v.ended || v.currentTime >= to) { end(); return; }
-        frame = requestAnimationFrame(tick);
-      };
-      tick();
-    });
-    if (run !== edRun) throw new Error('stop');
-    const mime = type.split(';')[0];
-    edFile = new File(parts, 'edit.' + (mime === 'video/mp4' ? 'mp4' : 'webm'), { type: mime });
-    if (!edFile.size) throw new Error('video');
-    edOutUrl && URL.revokeObjectURL(edOutUrl);
-    edOutUrl = URL.createObjectURL(edFile);
-    $('edOut').src = edOutUrl; $('edDone').style.display = 'block';
-    $('edMsg').textContent = tr('edOk') + ' ' + (edFile.size / 1048576).toFixed(1) + ' MB';
-  } catch (e) {
-    if (run === edRun) { edFile = null; $('edMsg').textContent = tr(e.message === 'left' ? 'edLeft' : 'edBad'); }
-  } finally {
-    if (v) { v.pause(); v.removeAttribute('src'); }
-    if (stream) stream.getTracks().forEach(t => t.stop());
-    ac.close();
-    if (run === edRun) { edBusy = false; $('edMake').disabled = false; }
-  }
-};
-$('edSave').onclick = () => {
-  if (!edFile) return;
-  const a = document.createElement('a');
-  a.href = edOutUrl; a.download = 'halal-' + Date.now() + '.' + edFile.name.split('.').pop();
-  document.body.appendChild(a); a.click(); a.remove();
-};
-
-// ===== अपने विज्ञापन =====
-const adImg = src => { const i = document.createElement('img'); i.src = src; i.alt = ''; return i; };
-const okImg = src => typeof src === 'string' && src.startsWith('data:image/');
-function adCard(a) {
-  const d = document.createElement('div'); d.className = 'reel adreel';
-  const add = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; d.appendChild(e); return e; };
-  add('span', tr('adTag'), 'adtag');
-  if (okImg(a.image)) d.appendChild(adImg(a.image));
-  add('b', a.title);
-  if (a.body) add('p', a.body);
-  if (/^[0-9]{10,15}$/.test(a.phone || '')) {
-    const l = add('a', tr('adChat'));
-    l.href = 'https://wa.me/' + a.phone; l.target = '_blank'; l.rel = 'noopener';
-  }
-  return d;
-}
-function smallPhoto(file) {
-  return new Promise((ok, bad) => {
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('photo')); };
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      let size = 900, q = .82, out;
-      do {
-        const k = Math.min(1, size / Math.max(img.width, img.height));
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
-        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
-        out = c.toDataURL('image/jpeg', q);
-        size = Math.round(size * .8); q = Math.max(.5, q - .08);
-      } while (out.length > 200000);
-      ok(out);
-    };
-    img.src = url;
-  });
-}
-$('adAdd').onclick = async () => {
-  const title = val('adTitle'), body = val('adBody'), typed = val('adPhone'), f = $('adFile').files[0];
-  let phone = typed.replace(/\D/g, '').replace(/^0+/, '');
-  if (phone.length === 10) phone = '91' + phone;
-  if (!title) { $('adMsg').textContent = tr('adNeed'); return; }
-  if (typed && (phone.length < 11 || phone.length > 15)) { $('adMsg').textContent = tr('adBadPhone'); return; }
-  $('adAdd').disabled = true; $('adMsg').textContent = tr('saving');
-  let image = null;
-  try { if (f) image = await smallPhoto(f); }
-  catch (e) { $('adAdd').disabled = false; $('adMsg').textContent = tr('photoBad'); return; }
-  const r = await db.from('ads').insert({ title: title, body: body || null, phone: phone || null, image: image });
-  $('adAdd').disabled = false;
-  if (r.error) { $('adMsg').textContent = tr('err') + r.error.message; return; }
-  $('adMsg').textContent = tr('adDone');
-  ['adTitle', 'adBody', 'adPhone', 'adFile'].forEach(i => $(i).value = '');
-  loadAds();
-};
-let adRun = 0;
-async function loadAds() {
-  const run = ++adRun;
-  const r = await db.from('ads').select('*').order('created_at', { ascending: false });
-  if (run !== adRun) return;
-  const box = $('adList'); box.innerHTML = '';
-  const note = text => { const d = document.createElement('div'); d.className = 'card'; d.textContent = text; box.appendChild(d); };
-  if (r.error) { note(tr('err') + r.error.message); return; }
-  if (!r.data.length) { note(tr('adNone')); return; }
-  r.data.forEach(a => {
-    const d = document.createElement('div'); d.className = 'vid';
-    if (okImg(a.image)) d.appendChild(adImg(a.image));
-    const t = document.createElement('div'); t.className = 'vt'; t.textContent = a.title;
-    const s = document.createElement('div'); s.className = 'vs'; s.textContent = [a.body, a.phone].filter(Boolean).join(' | ');
-    const row = document.createElement('div'); row.className = 'row';
-    const sw = document.createElement('button'); sw.className = 'ok'; sw.textContent = tr(a.active ? 'adOff' : 'adOn');
-    const del = document.createElement('button'); del.className = 'no'; del.textContent = tr('remove');
-    sw.onclick = async () => { const q = await db.from('ads').update({ active: !a.active }).eq('id', a.id); if (q.error) alert(tr('err') + q.error.message); else loadAds(); };
-    del.onclick = async () => { if (!confirm(tr('adDelQ'))) return; const q = await db.from('ads').delete().eq('id', a.id); if (q.error) alert(tr('err') + q.error.message); else loadAds(); };
-    row.appendChild(sw); row.appendChild(del);
-    d.appendChild(t); d.appendChild(s); d.appendChild(row); box.appendChild(d);
-  });
-}
 
 let srRun = 0, srTimer = null;
 async function runSearch() {
