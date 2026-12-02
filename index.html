@@ -166,6 +166,7 @@ textarea{width:100%;box-sizing:border-box;padding:14px;margin-bottom:12px;border
 #upPrev{display:block;width:46%;max-height:38vh;margin:0 auto 14px;border-radius:14px;background:#000;object-fit:contain}
 .tile .pend{position:absolute;top:6px;left:6px;background:#D9B45A;color:#0B2E22;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
 .tile.wait video{opacity:.55}
+.tile .vw{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -509,6 +510,18 @@ async function shareApp(title, vid) {
   catch (e) { prompt(tr('copyLink'), url); }
 }
 
+// व्यू: 2 सेकंड देखने पर एक बार गिना जाता है (अपना वीडियो नहीं)
+const viewed = new Set();
+function startView(d) {
+  clearTimeout(d._vt);
+  if (!me || d._owner === me.id || viewed.has(d._vid)) return;
+  d._vt = setTimeout(async () => {
+    viewed.add(d._vid);
+    const q = await db.from('views').insert({ video_id: d._vid });
+    if (q.error && q.error.code !== '23505') viewed.delete(d._vid);
+  }, 2000);
+}
+const shortN = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n);
 let profId = null, profRun = 0, startId = null, ownTab = false;
 function closeProfile() { profId = null; profRun++; $('profView').style.display = 'none'; }
 $('pBack').onclick = () => { closeProfile(); if (ownTab) { ownTab = false; tab('home'); return; } if (fromSearch) return; curUser = null; drawChips(); loadFeed(); };
@@ -597,6 +610,9 @@ async function openProfile(uid) {
   if (blockedSet.has(uid)) { $('pGrid').innerHTML = '<div class="pmsg">' + tr('blockedMsg') + '</div>'; return; }
   if (!vids.data.length) { $('pGrid').innerHTML = '<div class="pmsg">' + tr(uid === me.id ? 'noMyVid' : 'noVidProf') + '</div>'; return; }
   const urls = await Promise.all(vids.data.map(v => signed(v.path)));
+  const vc = await db.from('video_view_counts').select('video_id,n').in('video_id', vids.data.map(v => v.id));
+  const views = {};
+  (vc.data || []).forEach(x => views[x.video_id] = x.n);
   if (run !== profRun) return;
   $('pGrid').innerHTML = '';
   vids.data.forEach((v, i) => {
@@ -607,6 +623,7 @@ async function openProfile(uid) {
     if (urls[i]) vi.src = urls[i] + '#t=0.5';
     const t = document.createElement('span'); t.textContent = v.title;
     d.appendChild(vi); d.appendChild(t);
+    if (!wait) { const w = document.createElement('div'); w.className = 'vw'; w.textContent = '▶ ' + shortN(views[v.id] || 0); d.appendChild(w); }
     if (wait) { const b = document.createElement('div'); b.className = 'pend'; b.textContent = tr('inReview'); d.appendChild(b); }
     else d.onclick = () => { closeProfile(); ownTab = false; fromSearch = false; showOnly('home'); curUser = uid; startId = v.id; drawChips(); loadFeed(); };
     $('pGrid').appendChild(d);
@@ -875,13 +892,16 @@ async function loadFeed() {
     if (e.isIntersecting && !profId) {
       v.muted = !soundOn;
       v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+      startView(e.target);
     } else {
       v.pause();
+      clearTimeout(e.target._vt);
     }
   }), { root: $('feed'), threshold: 0.7 });
   r.data.forEach((v, i) => {
     const d = document.createElement('div');
     d.className = 'reel';
+    d._vid = v.id; d._owner = v.user_id;
     const vi = document.createElement('video');
     vi.src = urls[i]; vi.loop = true; vi.muted = true; vi.preload = 'metadata';
     vi.setAttribute('playsinline','');
